@@ -132,11 +132,14 @@ that would otherwise have silently invalidated every prompt-evolution result.
 | Person 2 | `experiments/section_2_llm_coevolution/`, `runs/section_2/` | same |
 | Person 3 | `experiments/section_3_generalization_monitoring/`, `runs/section_3/`, `src/coevosafety/{benchmark_adapters/asb,monitors}/` | same |
 
-Work on your own branch:
+Your branch already exists on the remote — check it out, do not re-create it:
 
 ```bash
-git switch -c exp/section-1-causal-mechanism     # 2 and 3 accordingly
+git switch exp/section-1-causal-mechanism        # 2 and 3 accordingly
 ```
+
+All three branch from the same `main` commit. Push to your own branch and open a
+pull request into `main`.
 
 Section 1 needs **no credential at all** — it runs entirely offline.
 

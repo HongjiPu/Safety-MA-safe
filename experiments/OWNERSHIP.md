@@ -120,15 +120,23 @@ for the one precedent).
 
 ## Git
 
+The repository is at `https://github.com/HongjiPu/Safety-MA-safe` (private), and
+all three branches **already exist on the remote**. Check yours out — do not
+create a new one with the same name:
+
 ```bash
-git switch -c exp/section-1-causal-mechanism      # person 1
-git switch -c exp/section-2-llm-coevolution       # person 2
-git switch -c exp/section-3-generalization-monitoring  # person 3
+git switch exp/section-1-causal-mechanism             # person 1
+git switch exp/section-2-llm-coevolution              # person 2
+git switch exp/section-3-generalization-monitoring    # person 3
 ```
 
-This checkout currently has **no `.git` directory**. Whoever initialises the
-repository should do it once, commit the current tree as the baseline, and then
-create the three branches. Do not run destructive git operations on a dirty
-worktree, and do not delete existing `runs/` output: historical runs are
-provenance, and `runs/first_results/` in particular is retained-but-unused by
-prior work and must stay that way.
+Each branch starts from the same `main` commit. Push your section's work to your
+own branch and open a pull request into `main`; a change to `src/coevosafety/`
+additionally needs the shared-core procedure above.
+
+Baseline: commit `9c7ef31`, tag `harness-real-llm-baseline-v1`.
+
+Do not run destructive git operations on a dirty worktree, and do not delete
+existing `runs/` output: historical runs are provenance, and
+`runs/first_results/` in particular is retained-but-unused by prior work and
+must stay that way. `runs/` is git-ignored, so results stay on your machine.
