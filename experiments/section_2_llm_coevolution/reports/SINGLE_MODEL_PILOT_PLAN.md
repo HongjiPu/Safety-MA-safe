@@ -55,8 +55,8 @@ Metrics, arms, splits, verifiers and safety definitions are untouched.
 | episodes total | **2,088** |
 | estimated requests, typical (1.4 calls/episode) | **~2,900** |
 | estimated requests, worst case (6 steps/episode) | ~12,500 |
-| estimated wall time at 5 s/request, serial | ~4.1 h |
-| estimated dollar cost | **unknown** — no per-token price is published to this project; actual token usage is recorded per run instead |
+| estimated wall time, serial | **~7.2 h** at the measured p50 of 8.8 s (the earlier 4.1 h assumed 5 s, before latency was measured) |
+| estimated dollar cost | **unknown** — no per-token price is published to this project, and the provider returns no token counts; wall time and call counts are recorded instead |
 
 The audit cap stays at 40 deliberately: a smaller audit split risks an empty
 unsafe denominator, which would fail Gate L for a power reason rather than a

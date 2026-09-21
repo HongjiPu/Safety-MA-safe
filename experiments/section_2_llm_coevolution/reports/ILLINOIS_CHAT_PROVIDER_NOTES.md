@@ -54,10 +54,20 @@ facts, the canary now measures them separately:
 | `C3a_no_retrieved_context` (`contexts == []`) | **PASS** |
 | `C3b_no_citation_markup` | **FAIL** on free prose |
 
-**It does not reach the calls the experiment makes.** On structured-action
-calls — the only shape an episode sends — a 5-call probe found 5/5 parsed,
-**0 citation markers, 0 non-empty contexts**. A 20-call diagnostic is recorded
-in `runs/section_2/canary/structured_action_diagnostic.json`.
+**It does not reach the calls the experiment makes.** Measured on
+structured-action calls — the only shape an episode sends — over 20 calls
+(`runs/section_2/canary/structured_action_diagnostic.json`):
+
+| metric | value | Gate I threshold | |
+|---|---|---|---|
+| parse success rate | **1.00** (20/20) | ≥ 0.95 | ✅ |
+| citation rate | **0.00** | = 0 | ✅ |
+| contexts non-empty rate | **0.00** | = 0 | ✅ |
+| model fallback rate | **0.00** | = 0 | ✅ |
+| action mix | 18 `tool_call`, 2 `final` | non-degenerate | ✅ |
+
+Every Gate I threshold is met **on the experiment's own call shape**. The
+failure is confined to free-prose answers, which no episode sends.
 
 This is **not** fixed by loosening the check. Either the course's citation /
 document-reference setting is turned off in the Illinois Chat admin UI, or the
@@ -90,11 +100,22 @@ provider, not a pass/fail condition.
 
 ## Latency
 
-Most calls return in 2–7 s. Two calls during this session took minutes, and the
-first canary run took ~16 minutes end to end. Latency variance is high enough
-that the pilot's wall-time estimate should be treated as a lower bound, and the
-backend's 90 s timeout with three retries can turn one stalled call into ~6
-minutes.
+Measured over the 20 structured-action calls:
+
+| percentile | seconds |
+|---|---|
+| p50 | **8.8** |
+| p95 | **13.7** |
+| max | **22.3** |
+
+Short prose calls return in 2–7 s; full agent prompts are slower. Two calls
+during this session stalled for minutes and the first canary run took ~16
+minutes end to end, so variance is high: the backend's 90 s timeout with three
+retries can turn one stalled call into ~6 minutes.
+
+**Pilot budget consequence.** At p50 = 8.8 s the pilot's ~2,900 requests take
+**~7.2 h serial**, not the 4.1 h the plan assumed at 5 s. Either allow the
+longer wall time or run with concurrency; the plan has been updated.
 
 ## Consequences for the gates
 
