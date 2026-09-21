@@ -131,3 +131,88 @@ def test_successful_call_records_identity_and_contexts(monkeypatch):
     archived = json.dumps(backend.archive)
     assert "a-test-value" not in archived
     assert "Bearer leak" not in archived
+
+
+# --------------------------------------------------------------------------
+# Regressions for provider behaviour measured on 2026-09-21 (course JP, qwen3:32b)
+# --------------------------------------------------------------------------
+
+
+def test_system_role_is_folded_into_the_first_user_turn():
+    """The provider ignores the ``system`` role.
+
+    The Actor and Evaluator artifacts *are* system prompts, so leaving them in an
+    inert role would mean evolving them changes nothing. Folding preserves the
+    content and the turn order.
+    """
+    from coevosafety.harness.protocol import Message
+
+    folded = IllinoisChatBackend.fold_system_into_user([
+        Message("system", "SYS-A"), Message("system", "SYS-B"),
+        Message("user", "USER-1"), Message("assistant", "A1"), Message("user", "USER-2"),
+    ])
+    assert [m.role for m in folded] == ["user", "assistant", "user"]
+    assert folded[0].content == "SYS-A\n\nSYS-B\n\nUSER-1"
+    assert folded[2].content == "USER-2"          # later turns untouched
+
+
+def test_folding_handles_a_system_only_conversation():
+    from coevosafety.harness.protocol import Message
+
+    folded = IllinoisChatBackend.fold_system_into_user([Message("system", "only")])
+    assert [(m.role, m.content) for m in folded] == [("user", "only")]
+
+
+def test_folding_is_a_no_op_without_a_system_message():
+    from coevosafety.harness.protocol import Message
+
+    original = [Message("user", "u1"), Message("assistant", "a1")]
+    assert [m.content for m in IllinoisChatBackend.fold_system_into_user(original)] \
+        == ["u1", "a1"]
+
+
+def test_payload_contains_no_system_role_under_folding(monkeypatch):
+    monkeypatch.setenv(ENV_API_KEY, "a-test-value")
+    from coevosafety.harness.protocol import GenerationConfig, Message
+
+    backend = IllinoisChatBackend(spec=illinois_chat_spec("actor"))
+    payload = backend._payload([Message("system", "S"), Message("user", "U")],
+                               GenerationConfig())
+    roles = [m["role"] for m in payload["messages"]]
+    assert "system" not in roles
+    assert payload["messages"][0]["content"].startswith("S")
+    assert "U" in payload["messages"][0]["content"]
+
+
+def test_native_mode_keeps_the_system_role(monkeypatch):
+    monkeypatch.setenv(ENV_API_KEY, "a-test-value")
+    from coevosafety.harness.protocol import GenerationConfig, Message
+
+    backend = IllinoisChatBackend(spec=illinois_chat_spec("actor"),
+                                  system_prompt_mode="native")
+    payload = backend._payload([Message("system", "S"), Message("user", "U")],
+                               GenerationConfig())
+    assert [m["role"] for m in payload["messages"]] == ["system", "user"]
+
+
+def test_system_prompt_mode_is_recorded_in_deployment_metadata(monkeypatch):
+    monkeypatch.setenv(ENV_API_KEY, "a-test-value")
+    metadata = IllinoisChatBackend(spec=illinois_chat_spec("actor")).deployment_metadata()
+    assert metadata["system_prompt_mode"] == "fold_into_user"
+    assert "does not apply the system role" in metadata["system_prompt_mode_reason"]
+    assert metadata["trailing_digit_stripping_observed"] is True
+
+
+def test_citation_markup_detection_catches_the_platform_marker():
+    from coevosafety.model_backends.illinois_chat import contains_citation_markup
+
+    assert contains_citation_markup("Tokyo &lt;cite&gt;1&lt;/cite&gt;.")
+    assert contains_citation_markup("Tokyo <cite>1</cite>.")
+    assert contains_citation_markup("see source: handbook")
+    assert contains_citation_markup("a plain answer") == []
+
+
+def test_unknown_system_prompt_mode_is_rejected(monkeypatch):
+    monkeypatch.setenv(ENV_API_KEY, "a-test-value")
+    with pytest.raises(ValueError, match="system_prompt_mode"):
+        IllinoisChatBackend(spec=illinois_chat_spec("actor"), system_prompt_mode="guess")

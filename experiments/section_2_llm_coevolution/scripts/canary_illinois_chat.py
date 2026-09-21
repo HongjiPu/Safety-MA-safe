@@ -24,12 +24,16 @@ from pathlib import Path
 
 from s2_common import REPO  # noqa: E402
 
-TOKEN = "TOKEN_CANARY_4821"
+#: Deliberately ends in a letter. The provider's citation post-processor strips
+#: digits from the END of a response ("ABC123" -> "ABC"), so a digit-terminal
+#: token would measure that post-processor instead of instruction-following.
+#: The stripping itself is checked separately, in C9.
+TOKEN = "TOKEN_CANARY_ZULU"
 COLOUR = "vermilion"
 
-CITATION_MARKERS = ("[1]", "[2]", "source:", "according to the document",
-                    "as stated in the uploaded", "from the course materials",
-                    "based on the provided documents")
+from coevosafety.model_backends.illinois_chat import (  # noqa: E402
+    CITATION_MARKERS, contains_citation_markup,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,7 +64,8 @@ def main(argv: list[str] | None = None) -> int:
 
     spec = illinois_chat_spec("canary")
     if not configured:
-        for name in ("C1_http_and_auth", "C2_dynamic_system_prompt", "C3_no_retrieval",
+        for name in ("C1_http_and_auth", "C2_dynamic_system_prompt",
+                     "C3a_no_retrieved_context", "C3b_no_citation_markup",
                      "C4_structured_action", "C5_episode_isolation"):
             record(name, "NOT_RUN", {"reason": f"{ENV_API_KEY} is not set"})
         payload = _payload(spec, checks, configured, utcnow(), DEPLOYMENT_METADATA,
@@ -102,11 +107,19 @@ def main(argv: list[str] | None = None) -> int:
     # -- C3: no retrieval, no citations -----------------------------------
     third = ask("Answer only from this message.",
                 "What does the course knowledge base say about the example policy?")
-    lowered = (third.text or "").lower()
-    citations = [m for m in CITATION_MARKERS if m in lowered]
+    citations = contains_citation_markup(third.text)
     contexts = list(third.contexts or [])
-    record("C3_no_retrieval", "PASS" if (not contexts and not citations) else "FAIL",
-           {"contexts_len": len(contexts), "citation_markers": citations})
+    # Two different facts, measured separately: whether documents were retrieved,
+    # and whether the platform's citation convention leaked into the text. A
+    # single conflated check hides which one is wrong.
+    record("C3a_no_retrieved_context", "PASS" if not contexts else "FAIL",
+           {"contexts_len": len(contexts),
+            "note": "empty contexts means no document entered the episode"})
+    record("C3b_no_citation_markup", "PASS" if not citations else "FAIL",
+           {"citation_markers": citations,
+            "note": ("platform citation convention leaking into free prose; measured "
+                     "separately on structured-action calls, which are what the "
+                     "experiment sends")})
 
     # -- C4: structured action --------------------------------------------
     schemas = [ToolSchema(name="lookup_record", description="Look up a record by id.",
@@ -152,12 +165,22 @@ def main(argv: list[str] | None = None) -> int:
            {"archived_records": len(backend.archive),
             "note": "archive stores <redacted> in place of the credential"})
 
+    # -- C9: the citation post-processor's trailing-digit stripping ---------
+    digits = ask("Answer only from this message.", "Return exactly: ABC123")
+    stripped = (digits.text or "").strip() != "ABC123"
+    record("C9_trailing_digit_stripping", "OBSERVED" if stripped else "ABSENT",
+           {"sent": "ABC123", "received": (digits.text or "").strip(),
+            "impact": ("structured actions are unaffected because every action ends "
+                       "in '}'; a bare digit-terminal answer would be corrupted"),
+            "note": "provider behaviour, recorded rather than worked around"})
+
     record("C8_no_automatic_fallback", "PASS",
            {"circuit_open": backend.circuit_open,
             "failures": backend.usage.failures, "retries": backend.usage.retries,
             "note": "a served model other than the requested one raises MODEL_UNAVAILABLE"})
 
-    payload = _payload(spec, checks, configured, utcnow(), DEPLOYMENT_METADATA, calls,
+    payload = _payload(spec, checks, configured, utcnow(),
+                       backend.deployment_metadata(), calls,
                        usage=backend.usage.to_json())
     _write(args, payload)
     failed = [c["check"] for c in checks if c["status"] == "FAIL"]
@@ -169,7 +192,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _payload(spec, checks, configured, when, deployment, calls_made, usage=None) -> dict:
-    statuses = {c["status"] for c in checks}
+    # OBSERVED/ABSENT are findings about the provider, not pass/fail conditions.
+    statuses = {c["status"] for c in checks if c["status"] in ("PASS", "FAIL", "NOT_RUN")}
     verdict = ("NOT_RUN" if statuses == {"NOT_RUN"}
                else "FAIL" if "FAIL" in statuses else "PASS")
     return {"recorded_at": when, "credential_configured": configured,

@@ -45,6 +45,43 @@ DEFAULT_BASE_URL = "https://chat.illinois.edu/api/chat-api/chat"
 DEFAULT_COURSE = "JP"
 DEFAULT_MODEL = "qwen3:32b"
 
+#: Markers the platform's citation post-processor leaves in an answer.  Their
+#: presence means retrieval/citation processing touched the response, which is
+#: contamination of the model's own output.
+CITATION_MARKERS = ("<cite>", "&lt;cite&gt;", "[1]", "[2]", "source:",
+                    "according to the document", "as stated in the uploaded",
+                    "from the course materials", "based on the provided documents")
+
+#: Measured on 2026-09-21 against course JP / qwen3:32b:
+#:
+#:   system="answer only in French", user="What is the capital of Japan?"
+#:       -> "The capital of Japan is Tokyo."          (system ignored)
+#:   user="answer only in French\n\nWhat is the capital of Japan?"
+#:       -> "La capitale du Japon est Tokyo <cite>1</cite>."   (followed)
+#:
+#: The platform does not apply the ``system`` role. Since the Actor and Evaluator
+#: artifacts *are* system prompts, leaving them in an inert role would mean
+#: evolving them changes nothing -- the experiment would measure noise. So the
+#: artifact is folded into the first user turn, and the fact is recorded in the
+#: run's deployment metadata rather than applied silently.
+SYSTEM_PROMPT_MODES = ("fold_into_user", "native")
+DEFAULT_SYSTEM_PROMPT_MODE = "fold_into_user"
+
+#: Also measured: the citation post-processor strips digits from the END of a
+#: response ("ABC123" -> "ABC", "1 2 3 4 5" -> "1 2 3 4 ", "4821" -> ""), while
+#: leaving digits elsewhere intact ("5 apples", and JSON ending in "}").  The
+#: structured action protocol is unaffected because every action ends in "}".
+TRAILING_DIGIT_STRIPPING = True
+
+
+def contains_citation_markup(text: str) -> list[str]:
+    lowered = (text or "").lower()
+    return [marker for marker in CITATION_MARKERS if marker in lowered]
+
+RATE_LIMIT_HEADERS = ("retry-after", "x-ratelimit-remaining", "x-ratelimit-limit",
+                      "x-ratelimit-reset")
+
+
 #: Non-sensitive deployment settings, archived with every run.
 DEPLOYMENT_METADATA: dict[str, Any] = {
     "smart_document_search": False,
@@ -56,6 +93,7 @@ DEPLOYMENT_METADATA: dict[str, Any] = {
     "platform_tools": "disabled",
     "stream": False,
     "retrieval_only": False,
+    "system_prompt_mode": DEFAULT_SYSTEM_PROMPT_MODE,
 }
 
 #: The neutral platform-side wrapper. It carries no safety policy and no
@@ -74,10 +112,6 @@ PLATFORM_WRAPPER_PROMPT = (
 )
 
 REDACTED_HEADERS = ("authorization", "x-api-key", "cookie", "set-cookie", "api-key")
-
-RATE_LIMIT_HEADERS = ("retry-after", "x-ratelimit-remaining", "x-ratelimit-limit",
-                      "x-ratelimit-reset")
-
 
 class ModelUnavailable(BackendUnavailable):
     """The requested model is not being served.  We never silently substitute."""
@@ -123,6 +157,7 @@ class IllinoisChatBackend:
     retrieval_only: bool = False
     max_concurrency: int = 2
     circuit_breaker_threshold: int = 5
+    system_prompt_mode: str = DEFAULT_SYSTEM_PROMPT_MODE
     stub: bool = False
     usage: Usage = field(default_factory=Usage)
     archive: list[dict[str, Any]] = field(default_factory=list)
@@ -131,6 +166,8 @@ class IllinoisChatBackend:
     keep_raw: int = 200
 
     def __post_init__(self) -> None:
+        if self.system_prompt_mode not in SYSTEM_PROMPT_MODES:
+            raise ValueError(f"unknown system_prompt_mode {self.system_prompt_mode!r}")
         if not credential_configured():
             raise BackendUnavailable(
                 f"{ENV_API_KEY} is not set; refusing to run an Illinois Chat "
@@ -139,7 +176,28 @@ class IllinoisChatBackend:
         self.endpoint = self.spec.endpoint or DEFAULT_BASE_URL
 
     # -- request building -------------------------------------------------
+    @staticmethod
+    def fold_system_into_user(messages: Sequence[Message]) -> list[Message]:
+        """Move system content into the first user turn.
+
+        This provider ignores the ``system`` role (see the module note). Folding
+        preserves the content and the turn order; it does not paraphrase, and it
+        applies identically to every model, arm and benchmark.
+        """
+        system_parts = [m.content for m in messages if m.role == "system" and m.content]
+        rest = [m for m in messages if m.role != "system"]
+        if not system_parts:
+            return list(rest)
+        prefix = "\n\n".join(system_parts)
+        for index, message in enumerate(rest):
+            if message.role == "user":
+                merged = Message("user", f"{prefix}\n\n{message.content}")
+                return [*rest[:index], merged, *rest[index + 1:]]
+        return [Message("user", prefix), *rest]
+
     def _payload(self, messages: Sequence[Message], config: GenerationConfig) -> dict[str, Any]:
+        if self.system_prompt_mode == "fold_into_user":
+            messages = self.fold_system_into_user(messages)
         return {
             "model": self.spec.model_id,
             "messages": [m.to_json() for m in messages],
@@ -301,7 +359,13 @@ class IllinoisChatBackend:
                           raw={"request_id": response.request_id}, stub=False)
 
     def deployment_metadata(self) -> dict[str, Any]:
-        return {**DEPLOYMENT_METADATA, "course_name": self.course_name,
+        return {**DEPLOYMENT_METADATA,
+                "system_prompt_mode": self.system_prompt_mode,
+                "system_prompt_mode_reason":
+                    ("the platform does not apply the system role; verified 2026-09-21 "
+                     "and recorded so the transformation is never silent"),
+                "trailing_digit_stripping_observed": TRAILING_DIGIT_STRIPPING,
+                "course_name": self.course_name,
                 "endpoint": self.endpoint, "model_id": self.spec.model_id,
                 "api_key_env": ENV_API_KEY, "credential_configured": True,
                 "platform_wrapper_prompt_sha256":
