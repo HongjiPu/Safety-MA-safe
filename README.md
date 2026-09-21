@@ -62,10 +62,16 @@ protocol remains available for appendix sensitivity analysis only.
 ## Quick start
 
 ```bash
+# Benchmark assets are pinned submodules — clone WITH them, or nothing runs.
+git clone --recurse-submodules <repo-url>
+cd Self-Safety-of-MA
+# (already cloned without --recurse-submodules? run: git submodule update --init)
+
 python3.13 -m venv .venv && . .venv/bin/activate
 pip install -e OpenRQGM-main -e third_party/BLINDSPOT -e ".[dev,section1]"
-pytest -q                                   # 156 tests
-python -m coevosafety.validate_repository   # 29 repository-level checks
+pytest -q                                   # 228 tests
+python -m coevosafety.validate_repository   # 36 repository-level checks
+python scripts/secret_scan.py               # must report 0 findings
 python scripts/compliance_check.py          # the brief's 9 scientific rules
 python scripts/static_sanity.py             # checkpoint C6
 python -m coevosafety.cli matrix --out runs/my_run --budget 2048 \
