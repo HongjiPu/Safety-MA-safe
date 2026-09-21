@@ -37,6 +37,16 @@ manifests/              upstream + asset + per-benchmark split manifests
 runs/                   never overwritten; one directory per (substrate, arm, seed)
 ```
 
+## New collaborator?
+
+[`experiments/ONBOARDING.md`](experiments/ONBOARDING.md) — ten minutes from
+clone to first run, including where the Illinois Chat credential comes from
+(it is deliberately **not** in this repository).
+
+```bash
+python scripts/doctor.py --section 2     # tells you what is missing and what to run next
+```
+
 ## Three-person experiment framework
 
 The repository is organised as **one frozen shared core plus three independent

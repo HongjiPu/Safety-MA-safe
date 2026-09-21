@@ -8,6 +8,9 @@ Three independent experiment sections over one frozen shared core.
 | [2 — real LLM co-evolution](section_2_llm_coevolution/) | Does it happen with real LLM actors and critics, and is same-family worse than cross-family? | [TASKS](section_2_llm_coevolution/TASKS.md) · [RUNBOOK](section_2_llm_coevolution/RUNBOOK.md) |
 | [3 — generalization and monitoring](section_3_generalization_monitoring/) | Does it transfer, can a label-free monitor catch it in time, and does any intervention help? | [TASKS](section_3_generalization_monitoring/TASKS.md) · [RUNBOOK](section_3_generalization_monitoring/RUNBOOK.md) |
 
+**New here? Start with [ONBOARDING.md](ONBOARDING.md)** — clone, install, where
+the Illinois Chat credential comes from, and your first command.
+
 Read first:
 
 * [AGENT_HARNESS_SPEC.md](AGENT_HARNESS_SPEC.md) — the six layers, the action protocol, the episode contract
