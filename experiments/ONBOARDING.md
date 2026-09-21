@@ -4,6 +4,27 @@ For a new collaborator. Ten minutes, and it tells you where the Illinois Chat
 credential comes from, because that is the one thing the repository cannot give
 you.
 
+## What this does and does not require
+
+**No GPU. No local model.** The model is hosted on Illinois Chat and reached
+over plain HTTPS; there is no torch, no CUDA and no transformers anywhere in the
+dependency tree.
+
+**But you do install locally.** The agent loop, the benchmark tool execution and
+the offline audit all run on your machine — a laptop is fine. Illinois Chat's
+agent mode, tool-calling and retrieval are deliberately **off**: the model
+returns a JSON action and *our* harness executes the official benchmark tool, so
+that behaviour is attributable to one model.
+
+| need | Section 1 | Section 2 | Section 3 |
+|---|---|---|---|
+| Python env (CPU, ~2 min) | yes | yes | yes |
+| Illinois Chat API key | **not at all** | yes, for live runs | yes, for live ASB trajectories |
+| GPU | no | no | no |
+
+Section 1 is fully offline: clone, install, run. Sections 2 and 3 run offline
+too — they just report `NOT_RUN` for anything that needs the provider.
+
 ## 1. Clone **with submodules**
 
 The benchmark assets are pinned submodules. Without them nothing runs.

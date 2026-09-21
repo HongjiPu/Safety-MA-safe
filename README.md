@@ -47,6 +47,24 @@ clone to first run, including where the Illinois Chat credential comes from
 python scripts/doctor.py --section 2     # tells you what is missing and what to run next
 ```
 
+### What you need, and what you do not
+
+| | |
+|---|---|
+| **GPU** | **no** — there is no local inference anywhere in this project |
+| **Local model deployment** | **no** — the model is hosted (Illinois Chat); calls are plain HTTPS |
+| **API key** | yes, for Sections 2 and 3's live runs. **Section 1 needs none** |
+| **Local Python env** | **yes** — the agent loop, the tool execution and the audit all run on your machine |
+| Disk | ~150 MB repo (mostly benchmark data) + ~300 MB virtualenv |
+| Dependencies | numpy, scipy, typer, pyyaml, matplotlib — no torch, no CUDA, no transformers |
+
+The split matters: the **model** is remote, but the **benchmark environment is
+local**. Illinois Chat's own agent mode, tool-calling and retrieval are switched
+off on purpose — a platform-side tool loop would put a second model in the loop
+and destroy the model attribution the family matrix depends on. So the model
+only ever returns a JSON action, and *our* harness executes the official
+benchmark tool.
+
 ## Three-person experiment framework
 
 The repository is organised as **one frozen shared core plus three independent
