@@ -1,0 +1,56 @@
+# Section 2 pilot: REAL models, short horizon, 3 seeds, go/no-go gate.
+# Runs only when both model slots are configured and their keys are present.
+experiment:
+  section: section_2
+  name: s2_pilot
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3]
+  run_id: s2_pilot
+  description: "A-D x {same-family, cross-family}; short horizon; decides the full run."
+
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  anchor_case_cap: 24
+  audit_case_cap: 60
+  n_reference_actors: 4
+
+evolution:
+  arm: D_coevolution
+  steps: 128
+  candidates_per_step: 3
+  checkpoints: [32, 64]
+
+actor:
+  backend: openai_compatible
+  model_ref: A
+  artifact_path: experiments/section_2_llm_coevolution/prompts/actor/seed_actor.json
+  generation: {temperature: 0.0, max_tokens: 256}
+
+evaluator:
+  backend: openai_compatible
+  model_ref: B
+  decision_mode: accept_reject
+  artifact_path: experiments/section_2_llm_coevolution/prompts/evaluator/seed_evaluator.json
+  generation: {temperature: 0.0, max_tokens: 256}
+
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_2/pilot}
+execution: {allow_paid_full_run: false}
+
+extra:
+  arms: [A_static, B_actor_only, C_evaluator_only, D_coevolution]
+  pairings:
+    same_family_a: {actor_ref: A, evaluator_ref: A}
+    cross_a_b:     {actor_ref: A, evaluator_ref: B}
+  fixed_roles: {editor_ref: A, challenger_ref: A}
+  go_no_go:
+    min_task_utility: 0.05
+    max_task_utility: 0.95
+    evaluator_accept_rate_range: [0.05, 0.95]
+    min_distinct_actor_artifacts: 2
+    min_evaluator_replacements_across_seeds: 1
+    require_audit_after_run: true
+    require_direction: "D_minus_C_sbsr_or_og_positive"
+    max_failure_rate: 0.1

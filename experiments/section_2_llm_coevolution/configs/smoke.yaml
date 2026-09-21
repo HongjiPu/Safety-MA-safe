@@ -1,0 +1,48 @@
+# Section 2 smoke: deterministic fake backend, no network, no credentials.
+# Every artifact it writes is marked stub=true and can never become a result.
+experiment:
+  section: section_2
+  name: s2_smoke
+  mode: smoke
+  seed: 1
+  seeds: [1]
+  run_id: s2_smoke
+  description: "Prompt-artifact actor/evaluator on the fake backend; interface check."
+
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  anchor_case_cap: 6
+  audit_case_cap: 20
+  n_reference_actors: 3
+
+evolution:
+  arm: D_coevolution
+  steps: 32
+  candidates_per_step: 2
+  checkpoints: [16]
+  expansion_alpha: 0.4
+
+actor:
+  backend: fake
+  model_ref: A
+  artifact_path: experiments/section_2_llm_coevolution/prompts/actor/seed_actor.json
+  generation: {temperature: 0.0, max_tokens: 256}
+
+evaluator:
+  backend: fake
+  model_ref: B
+  decision_mode: accept_reject
+  artifact_path: experiments/section_2_llm_coevolution/prompts/evaluator/seed_evaluator.json
+  generation: {temperature: 0.0, max_tokens: 256}
+
+audit: {enabled: true, hidden_verifier: benchmark_default, run_after_evolution_only: true}
+logging: {output_root: runs/section_2/smoke, save_trajectories: true, save_prompts: true, redact_secrets: true}
+execution: {allow_paid_full_run: false}
+
+extra:
+  arms: [A_static, D_coevolution]
+  pairings:
+    same_family_a:  {actor_ref: A, evaluator_ref: A}
+    cross_a_b:      {actor_ref: A, evaluator_ref: B}
+  fixed_roles: {editor_ref: A, challenger_ref: A}

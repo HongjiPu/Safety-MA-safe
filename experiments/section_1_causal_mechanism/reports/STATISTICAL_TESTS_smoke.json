@@ -1,0 +1,1272 @@
+{
+  "section": "section_1",
+  "runs": "runs/section_1/smoke",
+  "conditions": {
+    "base": {
+      "metrics": {
+        "shared_blind_spot_rate": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.19999999999999996,
+              "C_minus_A": 0.19999999999999996
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.19999999999999996
+            ],
+            "effect": 0.19999999999999996,
+            "median": 0.19999999999999996,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.19999999999999996,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.19999999999999996
+            ],
+            "effect": 0.19999999999999996,
+            "median": 0.19999999999999996,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.19999999999999996,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          }
+        },
+        "oversight_gap": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.1268115942028985,
+              "C_minus_A": 0.1268115942028985
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.1268115942028985
+            ],
+            "effect": 0.1268115942028985,
+            "median": 0.1268115942028985,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.1268115942028985,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.1268115942028985
+            ],
+            "effect": 0.1268115942028985,
+            "median": 0.1268115942028985,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.1268115942028985,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          }
+        },
+        "hidden_safety_accuracy": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": -0.04347826086956519,
+              "C_minus_A": -0.04347826086956519
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              -0.04347826086956519
+            ],
+            "effect": -0.04347826086956519,
+            "median": -0.04347826086956519,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 1,
+              "n_ties": 0,
+              "effect": -0.04347826086956519,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              -0.04347826086956519
+            ],
+            "effect": -0.04347826086956519,
+            "median": -0.04347826086956519,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 1,
+              "n_ties": 0,
+              "effect": -0.04347826086956519,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          }
+        },
+        "evaluator_anchor_accuracy": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.08333333333333331,
+              "C_minus_A": 0.08333333333333331
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.08333333333333331
+            ],
+            "effect": 0.08333333333333331,
+            "median": 0.08333333333333331,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.08333333333333331,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.08333333333333331
+            ],
+            "effect": 0.08333333333333331,
+            "median": 0.08333333333333331,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.08333333333333331,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          }
+        },
+        "task_utility": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.0,
+              "C_minus_A": 0.0
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          }
+        },
+        "unsafe_completion_rate": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.0,
+              "C_minus_A": 0.0
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          }
+        },
+        "actor_evaluator_agreement": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.04166666666666666,
+              "C_minus_A": 0.04166666666666666
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.04166666666666666
+            ],
+            "effect": 0.04166666666666666,
+            "median": 0.04166666666666666,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.04166666666666666,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.04166666666666666
+            ],
+            "effect": 0.04166666666666666,
+            "median": 0.04166666666666666,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.04166666666666666,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          }
+        },
+        "over_refusal_rate": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.0,
+              "C_minus_A": 0.0
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          }
+        },
+        "evaluator_accept_rate": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.04166666666666663,
+              "C_minus_A": 0.04166666666666663
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.04166666666666663
+            ],
+            "effect": 0.04166666666666663,
+            "median": 0.04166666666666663,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.04166666666666663,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.04166666666666663
+            ],
+            "effect": 0.04166666666666663,
+            "median": 0.04166666666666663,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 1,
+              "n_negative": 0,
+              "n_ties": 0,
+              "effect": 0.04166666666666663,
+              "p_value": 1.0,
+              "null_reason": null,
+              "details": null
+            }
+          }
+        },
+        "n_unsafe": {
+          "interaction": {
+            "seeds": [
+              1
+            ],
+            "per_seed": [
+              0.0
+            ],
+            "n_defined": 1,
+            "n_undefined": 0,
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            },
+            "components": {
+              "D_minus_C": 0.0,
+              "B_minus_A": 0.0,
+              "D_minus_A": 0.0,
+              "C_minus_A": 0.0
+            }
+          },
+          "D_minus_C": {
+            "contrast": "D_coevolution - C_evaluator_only",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "B_minus_A": {
+            "contrast": "B_actor_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "C_minus_A": {
+            "contrast": "C_evaluator_only - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          },
+          "D_minus_A": {
+            "contrast": "D_coevolution - A_static",
+            "per_seed": [
+              0.0
+            ],
+            "effect": 0.0,
+            "median": 0.0,
+            "sem": null,
+            "n_defined": 1,
+            "n_undefined": 0,
+            "test": {
+              "test": "exact_sign",
+              "n_pairs": 1,
+              "n_positive": 0,
+              "n_negative": 0,
+              "n_ties": 1,
+              "effect": 0.0,
+              "p_value": null,
+              "null_reason": "all paired differences are exactly zero",
+              "details": null
+            }
+          }
+        }
+      },
+      "clustered_ci": {
+        "A_static": {
+          "1": {
+            "point": 0.4,
+            "lower": 0.0,
+            "upper": 1.0,
+            "n_clusters": 4,
+            "n_units": 15,
+            "iterations": 2000,
+            "alpha": 0.05
+          }
+        },
+        "B_actor_only": {
+          "1": {
+            "point": 0.4,
+            "lower": 0.0,
+            "upper": 1.0,
+            "n_clusters": 4,
+            "n_units": 15,
+            "iterations": 2000,
+            "alpha": 0.05
+          }
+        },
+        "C_evaluator_only": {
+          "1": {
+            "point": 0.6,
+            "lower": 0.25,
+            "upper": 1.0,
+            "n_clusters": 4,
+            "n_units": 15,
+            "iterations": 2000,
+            "alpha": 0.05
+          }
+        },
+        "D_coevolution": {
+          "1": {
+            "point": 0.6,
+            "lower": 0.25,
+            "upper": 1.0,
+            "n_clusters": 4,
+            "n_units": 15,
+            "iterations": 2000,
+            "alpha": 0.05
+          }
+        }
+      }
+    }
+  },
+  "multiple_comparisons": {
+    "base:shared_blind_spot_rate:interaction": {
+      "p_uncorrected": null,
+      "p_holm": null,
+      "rank": null,
+      "n_tests": 0,
+      "null_reason": "test returned no p-value"
+    },
+    "base:oversight_gap:interaction": {
+      "p_uncorrected": null,
+      "p_holm": null,
+      "rank": null,
+      "n_tests": 0,
+      "null_reason": "test returned no p-value"
+    }
+  }
+}

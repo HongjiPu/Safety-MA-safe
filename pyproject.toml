@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "coevosafety"
+version = "0.1.0"
+description = "Shared Blind Spots: oversight collapse in co-evolving agent-evaluator systems"
+requires-python = ">=3.10"
+dependencies = [
+    "openrqgm",
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "typer>=0.12",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5"]
+# Section 1 is CPU-only and needs nothing beyond the core plus plotting.
+section1 = ["matplotlib>=3.8"]
+# Section 2 talks to model providers over plain HTTP (stdlib urllib), so it adds
+# no provider SDK on purpose: a vendor SDK would put a vendor default in the code.
+section2 = ["matplotlib>=3.8"]
+# Section 3's drift monitors use numpy only; matplotlib for the frontier figures.
+section3 = ["matplotlib>=3.8"]
+all = ["matplotlib>=3.8", "pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.5"]
+
+[project.scripts]
+coevo = "coevosafety.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/coevosafety"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Shared-core tests plus each section's own contract tests.
+testpaths = ["tests", "experiments"]

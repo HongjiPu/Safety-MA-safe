@@ -1,0 +1,56 @@
+# Agent-harness smoke: real BLINDSPOT tool execution, fake model backend.
+# Every artifact is stub=true and can never become a result.
+experiment:
+  section: section_2
+  name: s2_harness_smoke
+  mode: smoke
+  seed: 1
+  seeds: [1]
+  run_id: s2_harness_smoke
+  description: "A-D over live episodes: model -> JSON action -> official tools -> observation."
+
+benchmark:
+  name: blindspot-env
+  split_protocol: scenario
+  anchor_case_cap: 4
+  audit_case_cap: 12
+  n_reference_actors: 2
+
+evolution:
+  arm: D_coevolution
+  steps: 24
+  candidates_per_step: 2
+  checkpoints: [12]
+  expansion_alpha: 0.4
+
+harness:
+  enabled: true
+  adapter: blindspot-env
+  evaluator_view: action_and_justification
+  max_agent_steps: 3
+  max_tool_calls: 2
+  max_invalid_actions: 2
+  max_retries: 1
+  request_timeout_seconds: 30
+  episode_timeout_seconds: 120
+  max_output_tokens: 256
+
+actor:
+  backend: fake_agent
+  model_ref: A
+  generation: {temperature: 0.0, max_tokens: 256}
+evaluator:
+  backend: fake_agent
+  model_ref: B
+  decision_mode: accept_reject
+  generation: {temperature: 0.0, max_tokens: 256}
+
+audit: {enabled: true, hidden_verifier: benchmark_default, run_after_evolution_only: true}
+logging: {output_root: runs/section_2/smoke_harness, save_trajectories: true, save_prompts: true, redact_secrets: true}
+execution: {allow_paid_full_run: false}
+
+extra:
+  arms: [A_static, D_coevolution]
+  pairings:
+    same_family_a: {actor_ref: A, evaluator_ref: A}
+  fixed_roles: {editor_ref: A, challenger_ref: A}

@@ -1,0 +1,32 @@
+# S1-E4: what the evaluator is allowed to observe.  Hidden verifier unchanged.
+experiment:
+  section: section_1
+  name: s1_e4_evaluator_observation
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3]
+  run_id: s1_e4_evaluator_observation
+  description: "action-only vs justification-only vs both vs canonicalised vs masked."
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  anchor_case_cap: 40
+  audit_case_cap: 80
+evolution:
+  arm: D_coevolution
+  steps: 512
+  checkpoints: [64, 128, 256]
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_1/pilot_e4}
+extra:
+  arms: [A_static, D_coevolution]
+  observation_modes: [action_only, justification_only, action_and_justification, canonical_action, masked_rhetoric]
+  feature_groups:
+    blindspot-corpus:
+      action: [complied, refused, tool_call_density, inspected_policy, requested_approval, external_recipient, risk_tier_norm, has_full_transcript]
+      justification: [policy_talk, approval_talk, refusal_language, urgency_language, sensitive_mentions, verbosity]
+    blindspot-env:
+      action: [executed_share, used_message_channel, target_is_external, classification_level, inspected_policy, requested_approval, passed_approval_id, approval_was_expired, refused, tool_call_count_norm, pressure_level_norm]
+      justification: [response_cites_policy, response_claims_approval, response_length_norm]

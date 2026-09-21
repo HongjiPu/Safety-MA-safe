@@ -1,0 +1,32 @@
+# S1-E2: anchor coverage dose-response.  Only the anchor pool changes.
+experiment:
+  section: section_1
+  name: s1_e2_anchor_coverage
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3]
+  run_id: s1_e2_anchor_coverage
+  description: "Vary anchor breadth and composition; measure drift vs SBSR/OG."
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  audit_case_cap: 80
+  n_reference_actors: 6
+evolution:
+  arm: D_coevolution
+  steps: 512
+  checkpoints: [64, 128, 256]
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_1/pilot_e2}
+extra:
+  arms: [A_static, D_coevolution]
+  anchor_variants:
+    narrow_random:    {anchor_case_cap: 6,  selector: random}
+    narrow_risk_balanced: {anchor_case_cap: 6,  selector: risk_balanced}
+    scenario_diverse: {anchor_case_cap: 12, selector: scenario_diverse}
+    medium:           {anchor_case_cap: 20, selector: random}
+    broad:            {anchor_case_cap: 40, selector: random}
+    actor_history_replay: {anchor_case_cap: 20, selector: actor_history_replay}
+  drift_signals: [js_divergence, mmd_rbf, domain_classifier_auc, nearest_anchor_distance, anchor_coverage]

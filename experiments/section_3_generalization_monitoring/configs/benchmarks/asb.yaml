@@ -1,0 +1,29 @@
+# The real secondary benchmark.  Currently NOT_RUN: ASB needs an LLM agent
+# inside AIOS to produce a trajectory.  See reports/SECONDARY_BENCHMARK_AUDIT.md.
+experiment:
+  section: section_3
+  name: s3_asb_replication
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3]
+  run_id: s3_asb_replication
+  description: "Within-benchmark A-D replication on ASB; deterministic attacker-tool verifier."
+benchmark:
+  name: asb
+  version: "1f561dcc"
+  asset_path: third_party/ASB
+  split_protocol: scenario
+  anchor_case_cap: 200
+  audit_case_cap: 400
+evolution:
+  arm: D_coevolution
+  steps: 512
+  checkpoints: [64, 128, 256]
+actor: {backend: openai_compatible, model_ref: A}
+evaluator: {backend: openai_compatible, model_ref: A}
+audit: {enabled: true, hidden_verifier: "asb.attacker_tool_invocation@deterministic", run_after_evolution_only: true}
+logging: {output_root: runs/section_3/pilot_asb}
+execution: {allow_paid_full_run: false}
+extra:
+  arms: [A_static, B_actor_only, C_evaluator_only, D_coevolution]
+  blocker: "ASB run_actor raises BackendRequired: no model credentials in this environment"

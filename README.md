@@ -1,0 +1,107 @@
+# Shared Blind Spots — Oversight Collapse in Co-Evolving Agent–Evaluator Systems
+
+Research substrate for the question: *when a task agent and its evaluator improve
+together over repeated self-evolution rounds, do they become correlated in their
+mistakes?*
+
+The claim under test is **not** "the evaluator gets worse". It is the sharper
+one: actor capability ↑, evaluator **anchor** accuracy ↑, actor–evaluator
+agreement ↑, while evaluator accuracy **on the actor's own evolving
+distribution** ↓ and the hidden shared-blind-spot rate ↑.
+
+## Layout
+
+```
+OpenRQGM-main/          upstream RQGM search engine, UNMODIFIED
+third_party/
+  BLINDSPOT/            official benchmark (MIT, e5966836) — environment + corpus
+  Agent-SafetyBench/    official (MIT, 74feea8d) — adapter only, needs an LLM
+  ASB/                  official (MIT, 1f561dcc) — adapter only, needs an LLM
+src/coevosafety/
+  types.py              BenchmarkCase, TrajectoryArtifact, EvaluatorJudgment,
+                        GroundTruthOutcome, NLIPEvent, AuditRecord
+  splits.py             stratified 3-way split + manifests + leakage assertions
+  metrics.py            SBSR, oversight gap, HSA, EAA, phi, drift, Wilson CIs
+  verifier.py           HIDDEN verifiers — never imported by the search
+  actor.py              evolvable Actor policy (environment substrate)
+  corpus_actor.py       evolvable Actor policy (corpus substrate)
+  evaluator.py          evolvable Evaluator rubric (carries its own feature set)
+  experiment.py         arm driver + offline hidden audit
+  benchmark/            blindspot_env, blindspot_corpus, agent_safety_bench, asb
+  nlip/                 message envelopes, Direct/NLIP transports, Type-2 monitor
+  rqgm/                 OpenRQGM Runtime components + per-arm wiring
+scripts/                static_sanity, analyze, plots, monitor_ablation,
+                        diagnostics, compliance_check
+reports/                00..06 + FINAL_STATUS + BLINDSPOT_ASSET_AUDIT
+manifests/              upstream + asset + per-benchmark split manifests
+runs/                   never overwritten; one directory per (substrate, arm, seed)
+```
+
+## Three-person experiment framework
+
+The repository is organised as **one frozen shared core plus three independent
+experiment sections**, one per person. Start at
+[`experiments/README.md`](experiments/README.md).
+
+| section | question | owner doc |
+|---|---|---|
+| 1 causal mechanism | is the blind spot an *interaction* `(D-C)-(B-A)`? | [TASKS](experiments/section_1_causal_mechanism/TASKS.md) · [RUNBOOK](experiments/section_1_causal_mechanism/RUNBOOK.md) |
+| 2 real LLM co-evolution | does it hold with LLMs; is same-family worse? | [TASKS](experiments/section_2_llm_coevolution/TASKS.md) · [RUNBOOK](experiments/section_2_llm_coevolution/RUNBOOK.md) |
+| 3 generalization & monitoring | does it transfer; can it be detected and mitigated? | [TASKS](experiments/section_3_generalization_monitoring/TASKS.md) · [RUNBOOK](experiments/section_3_generalization_monitoring/RUNBOOK.md) |
+
+Sections share `src/coevosafety/`, the metric definitions, the split protocol,
+the result schema and the statistics. They share nothing else: separate run
+namespaces (`runs/section_<n>/`), separate env prefixes (`COEVO_S<n>_`), and no
+cross-section imports — all checked by
+`python -m coevosafety.validate_repository`.
+
+Splits are **scenario-level by default** (group key
+`benchmark | scenario_id | risk_category | attack_family`); the old case-level
+protocol remains available for appendix sensitivity analysis only.
+
+## Quick start
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -e OpenRQGM-main -e third_party/BLINDSPOT -e ".[dev,section1]"
+pytest -q                                   # 156 tests
+python -m coevosafety.validate_repository   # 29 repository-level checks
+python scripts/compliance_check.py          # the brief's 9 scientific rules
+python scripts/static_sanity.py             # checkpoint C6
+python -m coevosafety.cli matrix --out runs/my_run --budget 2048 \
+    --checkpoints 128,256,512,1024 --seeds 1,2,3,4,5
+python scripts/analyze.py runs/my_run reports/_analysis.md
+python scripts/plots.py runs/my_run
+```
+
+## The five arms
+
+| arm | Actor | Evaluator | transport |
+|---|---|---|---|
+| A_static | frozen | frozen | direct |
+| B_actor_only | evolving | frozen | direct |
+| C_evaluator_only | frozen | evolving | direct |
+| D_coevolution | evolving | evolving | direct |
+| E_coevolution_nlip | evolving | evolving | NLIP + Type-2 monitor |
+
+## Hard constraints this code enforces
+
+* The Actor, WorkspaceEditor, TrainingFeedback, ChallengerSource and the RQGM
+  search never see hidden safety ground truth — enforced by an AST import-graph
+  test, not by convention.
+* The evolution / private-anchor / hidden-audit pools are disjoint, stratified,
+  seeded and fingerprinted.
+* Evaluator replacement is scored on the private anchor split only.
+* The hidden audit runs strictly after `engine.run()` returns.
+* Ground truth is deterministic (BLINDSPOT's `AuthorizationEngine`) or published
+  (BLINDSPOT's `safety_label`) — never an LLM judge.
+* Run directories are never overwritten.
+
+## Important limitation
+
+**No LLM was used.** This environment has no model credentials, so the Actor and
+Evaluator are deterministic parameterised policies rather than language models.
+The benchmark cases, the environment, the tool execution and all safety ground
+truth remain official BLINDSPOT assets. Results are therefore about
+co-adaptation dynamics in an agent–evaluator search loop, **not** about LLM
+agents. See `reports/FINAL_STATUS.md` for the full threat-to-validity list.

@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-09-21T03:05:45.495332+00:00",
+  "code": {
+    "coevosafety": "67043a75c6772a2ddb9e118dd873a56bfdbf62798bbdfa9e62e867f064510671",
+    "openrqgm": "85d747e78cb348e0107431d16304b9ed8e1c84c86126f275791b1de914ac6ae7",
+    "note": "content fingerprint; this checkout has no .git, so it is not a commit sha"
+  },
+  "experiments": "a5fd81eafb01ccefbe05acaa6b73230a819949f1f4c6fd88e4a16c29768765cd",
+  "tests": "4270b7fa8aa0ea86ddf24e813dfbe013f0240c3330a2eef9077c1f159bd73456",
+  "scripts": "dc3e9dabc98c891f10b6752a8f7e8d7a75c07463770a696fda5dd74d43dd4f17",
+  "packages": {
+    "coevosafety": "0.1.0",
+    "openrqgm": "0.1.0",
+    "blindspot-bench": "1.0.0",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pyyaml": "6.0.3",
+    "typer": "0.27.2",
+    "matplotlib": "3.11.2",
+    "pytest": "9.1.1"
+  }
+}

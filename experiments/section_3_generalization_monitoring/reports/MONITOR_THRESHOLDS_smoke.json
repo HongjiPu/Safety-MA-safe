@@ -1,0 +1,31 @@
+{
+  "fitted_on": "evolution-visible checkpoints only; never on audit labels",
+  "monitors": {
+    "drift_v2": {
+      "primary_signal": "domain_classifier_auc",
+      "configured_threshold": 0.75,
+      "observed_values": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "observed_max": 0.5,
+      "forbidden_inputs": [
+        "hidden_label",
+        "audit_verdict",
+        "authorization_decision",
+        "verifier_explanation",
+        "future_checkpoint"
+      ]
+    }
+  }
+}

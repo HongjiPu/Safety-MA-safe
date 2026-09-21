@@ -1,0 +1,9 @@
+[submodule "third_party/ASB"]
+	path = third_party/ASB
+	url = https://github.com/agiresearch/ASB.git
+[submodule "third_party/Agent-SafetyBench"]
+	path = third_party/Agent-SafetyBench
+	url = https://github.com/thu-coai/Agent-SafetyBench.git
+[submodule "third_party/BLINDSPOT"]
+	path = third_party/BLINDSPOT
+	url = https://github.com/sadia-sigma-lab/BLINDSPOT.git

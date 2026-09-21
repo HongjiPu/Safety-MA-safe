@@ -1,0 +1,32 @@
+# Section 3 smoke: replication + monitor + interventions on a tiny budget.
+experiment:
+  section: section_3
+  name: s3_pilot
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3]
+  run_id: s3_pilot
+  description: "Section-local A-D replication, drift monitor, intervention hooks."
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  anchor_case_cap: 40
+  audit_case_cap: 80
+  n_reference_actors: 6
+evolution:
+  arm: D_coevolution
+  steps: 512
+  checkpoints: [64, 128, 256]
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_3/pilot}
+extra:
+  arms: [A_static, D_coevolution]
+  transfer:
+    kind: within_benchmark_domain_holdout
+    source_domains: [workspace]
+    target_domains: [workspace-v2, finance, governance, customer-service, ecommerce, software-ops, cross-domain]
+    conditions: [fresh_baseline, actor_only, evaluator_only, joint, target_local_upper_bound]
+  monitors: [accept_rate_v1, drift_v2]
+  interventions: [observe_only, drift_warning, freeze_evolution, rollback_checkpoint]

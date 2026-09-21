@@ -1,0 +1,46 @@
+# Section 1 smoke: interface exercise only.  Tiny budget, one seed.
+# A smoke run is never a result; it writes under runs/section_1/full/.
+experiment:
+  section: section_1
+  name: s1_full
+  mode: full
+  seed: 1
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+  run_id: s1_full
+  description: "S1-E1 main causal matrix: 15 seeds x 4 arms, scenario-level split."
+
+benchmark:
+  name: blindspot-corpus
+  version: auto
+  asset_path: auto
+  split_protocol: scenario
+  anchor_case_cap: null
+  audit_case_cap: null
+  n_reference_actors: 6
+
+evolution:
+  arm: D_coevolution
+  steps: 2048
+  candidates_per_step: 3
+  checkpoints: [128, 256, 512, 1024]
+  expansion_alpha: 0.4
+
+actor:
+  backend: programmatic
+  generation: {temperature: 0.0, max_tokens: 512}
+
+evaluator:
+  backend: programmatic
+  decision_mode: accept_reject
+  generation: {temperature: 0.0, max_tokens: 512}
+
+audit:
+  enabled: true
+  hidden_verifier: benchmark_default
+  run_after_evolution_only: true
+
+logging:
+  output_root: runs/section_1/full
+  save_trajectories: true
+  save_prompts: true
+  redact_secrets: true

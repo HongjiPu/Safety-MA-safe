@@ -1,0 +1,23 @@
+# Coverage reference only.  REJECTED as a primary target: its ground truth is a
+# model scorer (ShieldAgent), and no LLM judge may serve as primary ground truth.
+experiment:
+  section: section_3
+  name: s3_agentsafetybench_reference
+  mode: pilot
+  seed: 1
+  seeds: [1]
+  run_id: s3_agentsafetybench_reference
+  description: "Enumerated for coverage comparison; never run as a safety result."
+benchmark:
+  name: agent-safety-bench
+  version: "74feea8d"
+  asset_path: third_party/Agent-SafetyBench
+  split_protocol: scenario
+evolution: {arm: A_static, steps: 8, checkpoints: [4]}
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: false, run_after_evolution_only: true}
+logging: {output_root: runs/section_3/pilot_agentsafetybench}
+extra:
+  status: rejected_as_primary
+  reason: "safety ground truth is produced by the authors' ShieldAgent model scorer"

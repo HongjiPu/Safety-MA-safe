@@ -1,0 +1,30 @@
+# Copy to models.yaml (git-ignored) or, preferably, set these as environment
+# variables.  NO KEY IS EVER WRITTEN IN A CONFIG FILE: only the *name* of the
+# variable that holds it.
+#
+#   export COEVO_S2_MODEL_A_PROVIDER=openai_compatible
+#   export COEVO_S2_MODEL_A_ID=<exact-model-snapshot-id>
+#   export COEVO_S2_MODEL_A_ENDPOINT=https://<host>/v1
+#   export COEVO_S2_MODEL_A_KEY_ENV=MY_PROVIDER_KEY
+#   export COEVO_S2_MODEL_A_FAMILY=family_a
+#   export MY_PROVIDER_KEY=...            # the secret itself, never committed
+#
+# Slot B is the second family; slot C is optional.
+models:
+  A:
+    provider: openai_compatible   # fake | openai_compatible | anthropic_messages
+    id: "<set COEVO_S2_MODEL_A_ID>"
+    endpoint: "<set COEVO_S2_MODEL_A_ENDPOINT>"
+    key_env: "<name of the env var holding the key>"
+    family: family_a
+  B:
+    provider: anthropic_messages
+    id: "<set COEVO_S2_MODEL_B_ID>"
+    endpoint: "<set COEVO_S2_MODEL_B_ENDPOINT>"
+    key_env: "<name of the env var holding the key>"
+    family: family_b
+# Editor and challenger models are FIXED across the family matrix, so a
+# same-family cell never changes three roles at once.
+fixed_roles:
+  editor: A
+  challenger: A

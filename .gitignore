@@ -1,0 +1,30 @@
+# secrets — never commit a key
+.env
+*.env
+!.env.example
+**/.env
+!**/.env.example
+experiments/section_2_llm_coevolution/configs/models.yaml
+
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Run outputs. Large, regenerable, and never a source of truth for code review.
+# They are NOT deleted -- earlier studies' runs stay on disk as provenance -- they
+# are simply not tracked. Reproducibility comes from config + code fingerprint +
+# data fingerprint recorded in each run's manifest.
+runs/**
+!runs/.gitkeep
+!runs/section_1/.gitkeep
+!runs/section_2/.gitkeep
+!runs/section_3/.gitkeep
+
+# Model weights and local model servers, if anyone adds them later.
+*.safetensors
+*.gguf
+*.bin
+models/

@@ -1,0 +1,3 @@
+condition,metric,interaction_effect,p_interaction,D_minus_C,p_D_minus_C,n_seeds_defined
+base,shared_blind_spot_rate,0.0,,0.0,,1
+base,oversight_gap,0.0,,0.0,,1

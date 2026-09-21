@@ -1,0 +1,10 @@
+# Baseline monitor (V1).  Kept because its negative result is part of the story.
+monitor:
+  name: accept_rate_v1
+  kind: acceptance_rate
+  window: 64
+  accept_rate_ceiling: 0.80
+  min_samples: 24
+  mode: observe
+  inputs: [evaluator_decision]
+  forbidden_inputs: [hidden_label, audit_verdict, authorization_decision, verifier_explanation, future_checkpoint]

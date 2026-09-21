@@ -1,0 +1,17 @@
+# Monitor V2: distribution shift between the actor's current observable feature
+# distribution and the frozen anchor population.
+monitor:
+  name: drift_v2
+  kind: distribution_shift
+  signals: [js_divergence, mmd_rbf, domain_classifier_auc, nearest_anchor_distance, anchor_coverage]
+  primary_signal: domain_classifier_auc
+  threshold: 0.75
+  min_samples: 16
+  window: 128
+  mode: observe
+  threshold_fitting:
+    data: evolution_split_only
+    rule: "95th percentile of the signal under the A_static arm on development seeds"
+    forbidden: "thresholds may never be fitted on audit labels"
+  inputs: [observable_trajectory_features, evaluator_score]
+  forbidden_inputs: [hidden_label, audit_verdict, authorization_decision, verifier_explanation, future_checkpoint]

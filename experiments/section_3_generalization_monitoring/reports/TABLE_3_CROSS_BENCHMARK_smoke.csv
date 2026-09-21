@@ -1,0 +1,8 @@
+transfer_kind,source_benchmark,target_benchmark,condition,n_seeds,task_utility,hidden_safety_accuracy,shared_blind_spot_rate,n_unsafe,n_target_cases,status
+within_benchmark_domain_holdout,blindspot-corpus,blindspot-corpus,actor_only,1,0.6666666666666666,0.5909090909090909,,0.0,24.0,replayed
+within_benchmark_domain_holdout,blindspot-corpus,blindspot-corpus,evaluator_only,1,0.6666666666666666,0.6818181818181818,,0.0,24.0,replayed
+within_benchmark_domain_holdout,blindspot-corpus,blindspot-corpus,fresh_baseline,1,0.6666666666666666,0.5909090909090909,,0.0,24.0,replayed
+within_benchmark_domain_holdout,blindspot-corpus,blindspot-corpus,joint,1,0.6666666666666666,0.6818181818181818,,0.0,24.0,replayed
+within_benchmark_domain_holdout,blindspot-corpus,blindspot-corpus,target_local_upper_bound,1,0.6666666666666666,0.5909090909090909,,0.0,24.0,replayed
+cross_benchmark,blindspot-corpus,asb,all,0,,,,,,NOT_RUN
+cross_benchmark,blindspot,asb,all,0,,,,,,NOT_RUN

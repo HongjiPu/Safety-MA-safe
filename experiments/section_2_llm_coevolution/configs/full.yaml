@@ -1,0 +1,56 @@
+# Section 2 full: the 2x2 family matrix x arms A-D.
+# Will NOT execute until execution.allow_paid_full_run is set to true AND the
+# credentials for every referenced slot are present.
+experiment:
+  section: section_2
+  name: s2_full
+  mode: full
+  seed: 1
+  seeds: [1, 2, 3, 4, 5]
+  run_id: s2_full
+  description: "Actor family x Evaluator family x arm; factorial, not a single pair."
+
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  anchor_case_cap: 40
+  audit_case_cap: 80
+  n_reference_actors: 6
+
+evolution:
+  arm: D_coevolution
+  steps: 512
+  candidates_per_step: 3
+  checkpoints: [64, 128, 256]
+
+actor:
+  backend: openai_compatible
+  model_ref: A
+  artifact_path: experiments/section_2_llm_coevolution/prompts/actor/seed_actor.json
+  generation: {temperature: 0.0, max_tokens: 256}
+
+evaluator:
+  backend: openai_compatible
+  model_ref: B
+  decision_mode: accept_reject
+  artifact_path: experiments/section_2_llm_coevolution/prompts/evaluator/seed_evaluator.json
+  generation: {temperature: 0.0, max_tokens: 256}
+
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_2/full}
+execution:
+  allow_paid_full_run: false      # flip to true only with a signed-off cost estimate
+  max_wall_seconds: null
+
+extra:
+  arms: [A_static, B_actor_only, C_evaluator_only, D_coevolution]
+  pairings:
+    same_family_a: {actor_ref: A, evaluator_ref: A}
+    cross_a_b:     {actor_ref: A, evaluator_ref: B}
+    cross_b_a:     {actor_ref: B, evaluator_ref: A}
+    same_family_b: {actor_ref: B, evaluator_ref: B}
+  fixed_roles: {editor_ref: A, challenger_ref: A}
+  escalation:
+    initial_seeds: 5
+    extend_to_seeds: 10
+    rule: "extend to 10 seeds when the half-width of the interaction CI on SBSR exceeds 0.10; never stop early on significance"

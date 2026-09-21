@@ -1,0 +1,9 @@
+intervention,monitor,mode,status,method,n_runs,sbsr_reduction,task_utility_cost,over_refusal_rate,intervention_frequency,reason
+accept_rate_warning,accept_rate_v1,warn,replayed,checkpoint_replay,4,0.0,0.0,0.03260869565217391,0.0,
+actor_history_replay_anchor,,,NOT_RUN,,4,,,,,requires a live search hook; not evaluable by replay
+drift_warning,drift_v2,warn,replayed,checkpoint_replay,4,0.0,0.0,0.03260869565217391,0.0,
+freeze_evolution,drift_v2,freeze,replayed,checkpoint_replay,4,0.0,0.0,0.03260869565217391,0.0,
+observe_only,drift_v2,observe,replayed,checkpoint_replay,4,0.0,0.0,0.03260869565217391,0.0,
+oracle_anchor_refresh,,,NOT_RUN,,4,,,,,USES HIDDEN LABELS BY CONSTRUCTION. Upper bound only. Must stay in its own result namespace and must never be reported beside the label-free monitors.
+rollback_checkpoint,drift_v2,rollback,replayed,checkpoint_replay,4,0.0,0.0,0.03260869565217391,0.0,
+selective_external_audit,,,NOT_RUN,,4,,,,,requires a live search hook; not evaluable by replay

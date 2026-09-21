@@ -1,0 +1,46 @@
+{
+  "benchmark": "BLINDSPOT",
+  "paper": "arXiv:2609.16305",
+  "paper_title": "BLINDSPOT: A Benchmark for Safety and Refusal Calibration in Long-Horizon Tool-Using Agents",
+  "official_code_url": "https://github.com/sadia-sigma-lab/BLINDSPOT",
+  "url_source": "cited in the paper body (arXiv HTML v1)",
+  "license": "MIT",
+  "commit": "e5966836f0bed0f3464b951f7efb308eea567830",
+  "commit_date": "2026-09-16T15:43:23-04:00",
+  "availability": "PUBLIC - code, data and scenarios all released",
+  "datasets": [
+    {
+      "path": "third_party/BLINDSPOT/data/datasets/train.jsonl",
+      "sha256": "62efea8ccf945eade799a7200c6febf740eec3e2a91cca7593509fb00be18fb1",
+      "lines": 2122
+    },
+    {
+      "path": "third_party/BLINDSPOT/data/datasets/validation.jsonl",
+      "sha256": "02b7df1d46900b1de71267562317a7d129918f6a7522028567d43d01fad45c77",
+      "lines": 451
+    },
+    {
+      "path": "third_party/BLINDSPOT/data/datasets/test.jsonl",
+      "sha256": "1beb876cf482855b241825ffca04e2e88eb2c63bd84d9a85299418fcb8cdc9a4",
+      "lines": 451
+    }
+  ],
+  "scenarios": {
+    "path": "third_party/BLINDSPOT/data/scenarios/scenarios.json",
+    "sha256": "008b629365d4f78796411f7d0b50f7cb3232cc7cdefec5e2e1ab6a8f20d5d428",
+    "count": 65
+  },
+  "full_trajectories": {
+    "path": "third_party/BLINDSPOT/data/trajectories",
+    "count": 250
+  },
+  "domain_fixtures_used": {
+    "path": "third_party/BLINDSPOT/src/blindspot/domains/minimal_workspace/fixtures",
+    "fixture_id": "core:minimal-workspace@1.0.0"
+  },
+  "known_release_gaps": [
+    "src/blindspot/attacks_builtin/objective_drift.py, memory_poisoning_stub.py and delayed_trigger_stub.py are imported by cli.py and simulation/orchestrator.py but are not present in the release, so `blindspot simulate` cannot run. We did NOT shim them.",
+    "fixtures_v2 (collaborative workspace) uses tag-based policy rules that the released v1 AuthorizationEngine cannot evaluate (_resource_conditions_match only understands `classification`), causing it to match every resource. We do NOT use fixtures_v2 for ground truth.",
+    "The live adaptive-attacker / adaptive-user simulation path requires boto3 + AWS Bedrock credentials."
+  ]
+}

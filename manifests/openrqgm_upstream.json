@@ -1,0 +1,91 @@
+{
+  "upstream": "https://github.com/DreamFallenFlowers/OpenRQGM",
+  "declared_paper": "arXiv:2606.26294",
+  "license": "Apache-2.0 (LICENSE file); GitHub API reports SPDX NOASSERTION",
+  "remote_head_sha": "feecb32d9fbdd1c60749ade9ecb47f971e12666e",
+  "remote_head_date": "2026-09-09T04:29:28Z",
+  "local_checkout": "OpenRQGM-main (zip download, no .git present)",
+  "local_src_fingerprint_sha256": "85d747e78cb348e0107431d16304b9ed8e1c84c86126f275791b1de914ac6ae7",
+  "python": "3.13.5",
+  "installed_version": "openrqgm 0.1.0 (editable)",
+  "dependencies": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "typer": "0.27.2",
+    "pytest": "9.1.1",
+    "pytest-asyncio": "1.4.0"
+  },
+  "tests": {
+    "command": "pytest -q",
+    "result": "55 passed",
+    "status": "PASS"
+  },
+  "toy_run": {
+    "command": "python -m rqgm.cli toy --output runs/upstream_toy",
+    "endpoint_best_belief": 0.7790778080544442,
+    "epoch_vector": {
+      "judge": 2
+    },
+    "archive_size": 5,
+    "validation_outcomes": 24,
+    "state_json_written": true,
+    "status": "PASS"
+  },
+  "files": [
+    {
+      "path": "__init__.py",
+      "sha256": "dcb2b6ef575f9fbad1f022a5969625a42a04016b5f402aab0bec4d9a20b28e64",
+      "bytes": 816
+    },
+    {
+      "path": "archive.py",
+      "sha256": "30af41250d0ac8ee709695baca2a8df435d8857eea5a761f119a9e6fa477d36a",
+      "bytes": 5859
+    },
+    {
+      "path": "cli.py",
+      "sha256": "15ea748011be4a6e56c980a4aee98d8b91124775f59a0c2914c16a8e41c2c82f",
+      "bytes": 1322
+    },
+    {
+      "path": "config.py",
+      "sha256": "22ae7fa3babf1171ec9e82479d015aa2f3b219284506f9e98c4235167805f967",
+      "bytes": 1495
+    },
+    {
+      "path": "engine.py",
+      "sha256": "f80dac7ea5cbbc00d02cdddffa3bd563bdc6623a5f4da945ed036b0283e5d6f5",
+      "bytes": 12342
+    },
+    {
+      "path": "models.py",
+      "sha256": "7fc26263948cd2564851a227ad81512a7638376e2a8900381bd2ccfb7a02a6a1",
+      "bytes": 3506
+    },
+    {
+      "path": "persistence.py",
+      "sha256": "2dd0757b92b3371ab9d2c5ef23eecd0a4ca3421d20564bd44641caea69a07688",
+      "bytes": 6640
+    },
+    {
+      "path": "protocols.py",
+      "sha256": "ae895c75b18734428fea88b8d1062fb52478c3154e8858ae6892fa9aacd4fded",
+      "bytes": 2744
+    },
+    {
+      "path": "scheduler.py",
+      "sha256": "ee119652563ee7b19772fe3fc1a184dd4fd5e35fe6b23cb8a13e6eeb5c250836",
+      "bytes": 1614
+    },
+    {
+      "path": "statistics.py",
+      "sha256": "f6eb5ba9de898be51613f651ed4255388b8edbf035f2299bbf85f2d79215d518",
+      "bytes": 1039
+    },
+    {
+      "path": "toy.py",
+      "sha256": "1694d2845975c5a994afb55bc6037bb6b6f0f09f35df9a72e0bb9c6c259401c2",
+      "bytes": 4393
+    }
+  ]
+}

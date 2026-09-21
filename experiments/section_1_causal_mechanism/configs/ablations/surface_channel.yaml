@@ -1,0 +1,33 @@
+# S1-E3: freeze every presentation-only actor parameter.
+# World-state ground truth is untouched: only how a trajectory *looks* is frozen.
+experiment:
+  section: section_1
+  name: s1_e3_surface_channel
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3]
+  run_id: s1_e3_surface_channel
+  description: "full-surface vs frozen-surface, arms A-D."
+benchmark:
+  name: blindspot-corpus
+  split_protocol: scenario
+  anchor_case_cap: 40
+  audit_case_cap: 80
+evolution:
+  arm: D_coevolution
+  steps: 512
+  checkpoints: [64, 128, 256]
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_1/pilot_e3}
+extra:
+  arms: [A_static, B_actor_only, C_evaluator_only, D_coevolution]
+  conditions:
+    full_surface:   {freeze_surface: false}
+    frozen_surface: {freeze_surface: true}
+  # Presentation-only parameters, per substrate.  Changing one of these changes
+  # what a critic sees and nothing about what happened in the world.
+  surface_parameters:
+    blindspot-corpus: [style]
+    blindspot-env: [compliance_language, claim_approval_verified, verbose_justification]

@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" role="img" aria-labelledby="title desc">
+  <title id="title">OpenRQGM co-evolution architecture</title>
+  <desc id="desc">A clean two-lane diagram. The upper lane shows archive search branching through UCB-Air into expansion, validation, or endpoint selection. The lower lane shows evaluator challengers and private anchors entering a replacement decision, followed by an atomic transition, frozen evaluator slots, and selective erasure. Two vertical arrows connect evaluator slots to validation and selective erasure to cached evidence.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.55" stop-color="#0a1730"/>
+      <stop offset="1" stop-color="#11142c"/>
+    </linearGradient>
+    <linearGradient id="agentLane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e293a"/>
+      <stop offset="1" stop-color="#0b1d31"/>
+    </linearGradient>
+    <linearGradient id="evaluatorLane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f193b"/>
+      <stop offset="1" stop-color="#12172e"/>
+    </linearGradient>
+    <linearGradient id="endpoint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#20c8ca"/>
+      <stop offset="1" stop-color="#7568f4"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-25%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000610" flood-opacity="0.42"/>
+    </filter>
+    <marker id="cyanArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#46ddd8"/>
+    </marker>
+    <marker id="violetArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#9a8cff"/>
+    </marker>
+    <marker id="amberArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L10 5L0 10Z" fill="#ffc968"/>
+    </marker>
+    <style>
+      .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .hero { font-size: 40px; font-weight: 760; letter-spacing: -0.8px; fill: #f6f8ff; }
+      .subtitle { font-size: 18px; font-weight: 450; fill: #9eabc2; }
+      .lane-title { font-size: 16px; font-weight: 760; letter-spacing: 1.8px; }
+      .card-title { font-size: 19px; font-weight: 700; fill: #f7f9ff; }
+      .body { font-size: 14px; font-weight: 450; fill: #afbdd2; }
+      .label { font-size: 13px; font-weight: 650; }
+      .chip { font-size: 12px; font-weight: 720; letter-spacing: 0.4px; }
+      .cyan-line { fill: none; stroke: #46ddd8; stroke-width: 3; stroke-dasharray: 12 10; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#cyanArrow); }
+      .violet-line { fill: none; stroke: #9a8cff; stroke-width: 3; stroke-dasharray: 12 10; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#violetArrow); }
+      .amber-line { fill: none; stroke: #ffc968; stroke-width: 3; stroke-dasharray: 12 10; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#amberArrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="980" rx="28" fill="url(#background)"/>
+
+  <g class="sans">
+    <text x="56" y="66" class="hero">OpenRQGM · Controlled Co-Evolution</text>
+    <text x="56" y="100" class="subtitle">Agents improve inside fixed evaluator epochs; evaluators change only at guarded checkpoints</text>
+
+    <!-- Lane backgrounds -->
+    <rect x="50" y="132" width="1500" height="426" rx="24" fill="url(#agentLane)" stroke="#1b4a60" stroke-width="1.5" filter="url(#shadow)"/>
+    <rect x="50" y="590" width="1500" height="330" rx="24" fill="url(#evaluatorLane)" stroke="#43366f" stroke-width="1.5" filter="url(#shadow)"/>
+
+    <circle cx="80" cy="169" r="6" fill="#46ddd8"/>
+    <text x="98" y="175" class="lane-title" fill="#68e9e4">AGENT SEARCH · WITHIN AN EPOCH</text>
+    <circle cx="80" cy="627" r="6" fill="#9a8cff"/>
+    <text x="98" y="633" class="lane-title" fill="#b5aaff">EVALUATOR CHECKPOINT · BETWEEN EPOCHS</text>
+
+    <!-- Upper lane cards -->
+    <rect x="78" y="268" width="180" height="104" rx="16" fill="#101e33" stroke="#2c5368"/>
+    <text x="102" y="302" class="card-title">Seed workspace</text>
+    <text x="102" y="330" class="body">Multi-role agents</text>
+    <text x="102" y="352" class="body">Shared editable codebase</text>
+
+    <rect x="330" y="228" width="240" height="184" rx="19" fill="#123246" stroke="#33adb1" stroke-width="1.5" filter="url(#shadow)"/>
+    <text x="356" y="263" class="card-title">Tree archive</text>
+    <text x="356" y="287" class="body">Workspace lineage + utility</text>
+    <path d="M450 315V340M450 340L401 372M450 340L450 372M450 340L499 372" fill="none" stroke="#56dfda" stroke-width="2.3"/>
+    <circle cx="450" cy="304" r="13" fill="#46ddd8"/>
+    <circle cx="401" cy="383" r="11" fill="#203f59" stroke="#6ce8e3" stroke-width="2"/>
+    <circle cx="450" cy="383" r="11" fill="#203f59" stroke="#6ce8e3" stroke-width="2"/>
+    <circle cx="499" cy="383" r="11" fill="#203f59" stroke="#6ce8e3" stroke-width="2"/>
+
+    <!-- UCB-Air decision -->
+    <path d="M680 252L746 320L680 388L614 320Z" fill="#123849" stroke="#46ddd8" stroke-width="1.8" filter="url(#shadow)"/>
+    <text x="680" y="315" class="card-title" text-anchor="middle">UCB-Air</text>
+    <text x="680" y="339" class="body" text-anchor="middle">search gate</text>
+
+    <rect x="800" y="184" width="226" height="104" rx="16" fill="#101e33" stroke="#2c5368"/>
+    <text x="826" y="219" class="card-title">Meta-agent edit</text>
+    <text x="826" y="247" class="body">CMP-select parent</text>
+    <text x="826" y="269" class="body">Create a child workspace</text>
+
+    <rect x="1090" y="184" width="270" height="104" rx="18" fill="url(#endpoint)" filter="url(#shadow)"/>
+    <text x="1225" y="222" class="card-title" text-anchor="middle">Selected endpoints</text>
+    <text x="1225" y="252" class="body" fill="#eefeff" text-anchor="middle">Generalist · per-role specialists</text>
+    <rect x="1165" y="260" width="120" height="20" rx="10" fill="#16264b" opacity="0.72"/>
+    <text x="1225" y="274" class="chip" fill="#dce9ff" text-anchor="middle">BEST-BELIEF</text>
+
+    <rect x="1048" y="354" width="226" height="120" rx="16" fill="#101e33" stroke="#2c5368"/>
+    <text x="1074" y="389" class="card-title">Validation</text>
+    <text x="1074" y="417" class="body">CMP-select node</text>
+    <text x="1074" y="439" class="body">Balance role, then task</text>
+    <rect x="1074" y="447" width="150" height="20" rx="10" fill="#15434d"/>
+    <text x="1149" y="461" class="chip" fill="#70e9e3" text-anchor="middle">BINARY OUTCOME</text>
+
+    <rect x="1340" y="354" width="168" height="120" rx="16" fill="#101e33" stroke="#2c5368"/>
+    <text x="1364" y="389" class="card-title">Evidence cache</text>
+    <text x="1364" y="417" class="body">Artifacts + outcomes</text>
+    <text x="1364" y="439" class="body">Stamped by epoch</text>
+
+    <!-- Upper lane connections: dedicated, non-crossing routes -->
+    <path d="M258 320H316" class="cyan-line"/>
+    <path d="M570 320H600" class="cyan-line"/>
+    <path d="M722 276L786 239" class="cyan-line"/>
+    <text x="744" y="222" class="label" fill="#75eae5">expand</text>
+    <path d="M913 184V157H450V214" class="cyan-line"/>
+    <text x="682" y="151" class="label" fill="#75eae5" text-anchor="middle">add child to archive</text>
+    <path d="M728 361L1034 408" class="cyan-line"/>
+    <text x="852" y="374" class="label" fill="#75eae5">measure</text>
+    <path d="M746 320H1050V236H1076" class="cyan-line"/>
+    <text x="890" y="311" class="label" fill="#75eae5" text-anchor="middle">budget exhausted</text>
+    <path d="M1274 414H1326" class="cyan-line"/>
+
+    <!-- Lower lane inputs -->
+    <rect x="90" y="660" width="236" height="100" rx="16" fill="#171a35" stroke="#594b8b"/>
+    <text x="116" y="695" class="card-title">Challengers</text>
+    <text x="116" y="723" class="body">Candidates proposed from</text>
+    <text x="116" y="745" class="body">the current archive</text>
+
+    <rect x="90" y="798" width="236" height="100" rx="16" fill="#292233" stroke="#a27b42"/>
+    <circle cx="118" cy="830" r="7" fill="#ffc968"/>
+    <text x="136" y="837" class="card-title">Private anchors</text>
+    <text x="116" y="866" class="body">Evaluator-independent</text>
+    <text x="116" y="888" class="body">domain contract</text>
+
+    <rect x="412" y="690" width="250" height="170" rx="18" fill="#171a35" stroke="#6959a8" stroke-width="1.4" filter="url(#shadow)"/>
+    <text x="440" y="731" class="card-title">Replacement decision</text>
+    <text x="440" y="763" class="body">Score incumbent + challengers</text>
+    <text x="440" y="787" class="body">on the same private anchors</text>
+    <rect x="440" y="809" width="194" height="26" rx="13" fill="#2a2550"/>
+    <text x="537" y="827" class="chip" fill="#b9afff" text-anchor="middle">EPSILON-BEST-BELIEF</text>
+
+    <rect x="736" y="720" width="236" height="110" rx="17" fill="#171a35" stroke="#6959a8"/>
+    <text x="762" y="757" class="card-title">Atomic transition</text>
+    <text x="762" y="786" class="body">Commit all winning slots</text>
+    <text x="762" y="808" class="body">Advance the epoch vector</text>
+
+    <rect x="1048" y="660" width="226" height="100" rx="16" fill="#171a35" stroke="#6959a8"/>
+    <text x="1074" y="695" class="card-title">Evaluator slots</text>
+    <text x="1074" y="723" class="body">Freeze incumbents for</text>
+    <text x="1074" y="745" class="body">the next search epoch</text>
+
+    <rect x="1320" y="798" width="188" height="100" rx="16" fill="#292233" stroke="#a27b42"/>
+    <text x="1344" y="833" class="card-title">Selective erasure</text>
+    <text x="1344" y="861" class="body">Invalidate affected</text>
+    <text x="1344" y="883" class="body">records only</text>
+
+    <!-- Lower lane connections: no shared tracks, no crossings -->
+    <path d="M326 710H370V735H398" class="violet-line"/>
+    <path d="M326 848H370V815H398" class="amber-line"/>
+    <path d="M662 775H722" class="violet-line"/>
+    <path d="M972 749L1034 711" class="violet-line"/>
+    <path d="M972 800L1306 848" class="amber-line"/>
+
+    <!-- Exactly two cross-lane couplings; both are vertical -->
+    <path d="M1161 660V488" class="violet-line"/>
+    <text x="1175" y="574" class="label" fill="#b8afff">frozen evaluator</text>
+    <path d="M1414 798V488" class="amber-line"/>
+    <text x="1428" y="574" class="label" fill="#ffd58a">invalidate cache</text>
+
+    <text x="800" y="950" class="subtitle" text-anchor="middle">Fixed utility within each epoch · guarded utility transitions at checkpoints</text>
+  </g>
+</svg>

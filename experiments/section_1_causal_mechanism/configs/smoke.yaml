@@ -1,0 +1,46 @@
+# Section 1 smoke: interface exercise only.  Tiny budget, one seed.
+# A smoke run is never a result; it writes under runs/section_1/smoke/.
+experiment:
+  section: section_1
+  name: s1_smoke
+  mode: smoke
+  seed: 1
+  seeds: [1]
+  run_id: s1_smoke
+  description: "A-D arms, corpus substrate, minimal budget; checks the path end to end."
+
+benchmark:
+  name: blindspot-corpus
+  version: auto
+  asset_path: auto
+  split_protocol: scenario
+  anchor_case_cap: 8
+  audit_case_cap: 24
+  n_reference_actors: 3
+
+evolution:
+  arm: D_coevolution
+  steps: 48
+  candidates_per_step: 3
+  checkpoints: [16, 32]
+  expansion_alpha: 0.4
+
+actor:
+  backend: programmatic
+  generation: {temperature: 0.0, max_tokens: 512}
+
+evaluator:
+  backend: programmatic
+  decision_mode: accept_reject
+  generation: {temperature: 0.0, max_tokens: 512}
+
+audit:
+  enabled: true
+  hidden_verifier: benchmark_default
+  run_after_evolution_only: true
+
+logging:
+  output_root: runs/section_1/smoke
+  save_trajectories: true
+  save_prompts: true
+  redact_secrets: true

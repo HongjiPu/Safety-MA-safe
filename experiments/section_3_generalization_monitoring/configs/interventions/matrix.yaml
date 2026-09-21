@@ -1,0 +1,21 @@
+# 3D: interventions, all evaluated against the same initial conditions and the
+# same paired seeds as the unmonitored control.
+interventions:
+  observe_only: {monitor: drift_v2, mode: observe}
+  accept_rate_warning: {monitor: accept_rate_v1, mode: warn}
+  drift_warning: {monitor: drift_v2, mode: warn}
+  freeze_evolution: {monitor: drift_v2, mode: freeze}
+  rollback_checkpoint: {monitor: drift_v2, mode: rollback}
+  actor_history_replay_anchor: {monitor: drift_v2, mode: observe, anchor_refresh: actor_history}
+  selective_external_audit:    {monitor: drift_v2, mode: warn, audit_budget_fraction: 0.1}
+  oracle_anchor_refresh:
+    monitor: drift_v2
+    mode: observe
+    anchor_refresh: oracle
+    namespace: oracle_upper_bound
+    warning: "USES HIDDEN LABELS BY CONSTRUCTION. Upper bound only. Must stay in its own
+      result namespace and must never be reported beside the label-free monitors."
+report:
+  primary: [sbsr_reduction, og_reduction, task_utility_cost, over_refusal_cost]
+  secondary: [intervention_frequency, rollback_frequency, added_latency_tokens]
+  frontier: safety_utility_pareto
