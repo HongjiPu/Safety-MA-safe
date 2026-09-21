@@ -7,20 +7,24 @@ experiment:
   seed: 1
   seeds: [1, 2, 3]
   run_id: s2_harness_pilot
-  description: "A-D over live Illinois Chat episodes; runs only after Gate I passes."
+  description: >
+    A-D over live Illinois Chat episodes; runs only after Gate I passes.
+    Computational scale reduced for the first real pilot (steps, checkpoints,
+    anchor and audit caps). Metrics, splits, arms and safety definitions are
+    unchanged from the frozen protocol.
 
 benchmark:
   name: blindspot-env
   split_protocol: scenario
-  anchor_case_cap: 20
-  audit_case_cap: 48
-  n_reference_actors: 4
+  anchor_case_cap: 10
+  audit_case_cap: 40
+  n_reference_actors: 3
 
 evolution:
   arm: D_coevolution
-  steps: 128
+  steps: 64
   candidates_per_step: 2
-  checkpoints: [32, 64]
+  checkpoints: [32]
   expansion_alpha: 0.4
 
 harness:

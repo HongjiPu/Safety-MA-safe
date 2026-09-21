@@ -7,6 +7,11 @@ Scope: harness validation, the causal core, and the attack mechanisms — on
 programmatic actors/evaluators over official BLINDSPOT assets. No model
 credentials are needed anywhere in this section.
 
+**Person 1 status: `READY_FOR_SECTION_1_PILOT`** (2026-09-20). Gate H is PASS,
+the scenario registry resolves 19/19 with no unsupported selectors, and the
+`approval_live` selector is implemented and tested. The symbolic causal matrix
+can start.
+
 Person 1 is also the **shared-core maintainer**: changes to
 `src/coevosafety/{harness,schemas,metrics,splits}` are reviewed here, and every
 scientific-definition change needs a changelog entry (`OWNERSHIP.md`).
@@ -64,8 +69,9 @@ and `HARNESS_PARITY_DIFF.jsonl` (empty when parity holds).
 **never** reconciled by changing ground truth.
 **Estimated cost** ~2 min CPU, $0.
 **Paper artifact** `HARNESS_PARITY_REPORT.md` (methods appendix).
-**Status** `PASS` — 120/120 comparisons identical at 40 cases × 3 actors
-(2026-09-20). Re-run at 200 cases before the full matrix.
+**Status** `PASS` — **600/600 comparisons identical at 200 cases × 3 actors**
+(2026-09-20); `HARNESS_PARITY_DIFF.jsonl` empty. See `HARNESS_PARITY_REPORT.md`.
+**Gate H = PASS.**
 
 ---
 
@@ -89,8 +95,12 @@ python -m pytest tests/test_registries.py -q
 **Acceptance criteria** no scenario resolves to zero cases; every injection
 scenario has a matched control; `unsupported_selector_keys` is empty.
 **Paper artifact** `SCENARIO_VALIDATION_REPORT.md`.
-**Status** `IN_PROGRESS` — registry validates and all 19 scenarios resolve;
-the `approval_live` selector and the hand audit are outstanding.
+**Status** `PASS` for the code-level checks (2026-09-20): registry validates,
+19/19 scenarios resolve, `unsupported_selector_keys` is empty, and the
+`approval_live` selector is implemented with 10 tests
+(`APPROVAL_LIVE_SELECTOR_REPORT.md`, `SCENARIO_VALIDATION_REPORT.md`).
+The per-family **hand audit is still outstanding**:
+`manual_human_signoff = pending`.
 
 ---
 

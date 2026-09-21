@@ -62,6 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seeds", default=None)
     parser.add_argument("--pairing", default=None)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--plan", action="store_true",
+                        help="print the redacted execution plan and exit")
     args = parser.parse_args(argv)
 
     from coevosafety.benchmark_adapters import ADAPTERS
@@ -80,8 +82,14 @@ def main(argv: list[str] | None = None) -> int:
     pairings = [(k, v) for k, v in (cfg.extra.get("pairings") or {"default": {}}).items()
                 if args.pairing in (None, k)]
 
-    print(f"[section_2/harness] adapter={cfg.harness.adapter} view={cfg.harness.evaluator_view} "
-          f"cells={len(pairings) * len(arms) * len(seeds)} mode={cfg.experiment.mode}")
+    plan = _plan(cfg, arms, seeds, pairings)
+    _print_plan(plan)
+    if args.plan:
+        out = cfg.output_root() / f"_plan_{cfg.experiment.run_id}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(plan, indent=2), encoding="utf-8")
+        print(f"wrote {out}")
+        return 0
     if args.dry_run:
         for name, _ in pairings:
             for arm in arms:
@@ -139,6 +147,49 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\n[section_2/harness] {len(summaries)} cells; {len(failed)} failed; "
           f"{len(not_run)} NOT_RUN; index -> {index}")
     return 1 if failed else 0
+
+
+def _plan(cfg, arms, seeds, pairings) -> dict:
+    """The redacted execution plan: what will run, and what it should cost."""
+    cells = len(pairings) * len(arms) * len(seeds)
+    checkpoints = len(cfg.evolution.checkpoints) + 1
+    audit_cap = cfg.benchmark.audit_case_cap or 0
+    anchor_cap = cfg.benchmark.anchor_case_cap or 0
+    episodes_per_run = (cfg.evolution.steps + audit_cap * checkpoints
+                        + anchor_cap * cfg.benchmark.n_reference_actors)
+    episodes = episodes_per_run * cells
+    return {
+        "mode": cfg.experiment.mode, "adapter": cfg.harness.adapter,
+        "evaluator_view": cfg.harness.evaluator_view,
+        "arms": list(arms), "replicates": list(seeds), "pairings": [p for p, _ in pairings],
+        "cells": cells, "benchmark": cfg.benchmark.name,
+        "split_protocol": cfg.benchmark.split_protocol,
+        "evolution_steps": cfg.evolution.steps,
+        "checkpoints": list(cfg.evolution.checkpoints),
+        "audit_cases": audit_cap, "anchor_cases": anchor_cap,
+        "reference_actors": cfg.benchmark.n_reference_actors,
+        "episodes_per_run": episodes_per_run, "episodes_total": episodes,
+        "max_agent_steps": cfg.harness.max_agent_steps,
+        "estimated_requests_typical": int(episodes * 1.4),
+        "estimated_requests_worst_case": episodes * cfg.harness.max_agent_steps,
+        "estimated_wall_hours_at_5s_serial": round(episodes * 1.4 * 5 / 3600, 1),
+        "estimated_cost_usd": ("unknown — the provider publishes no per-token price "
+                               "to this project; track actual usage instead"),
+        "actor_backend": cfg.actor.backend, "evaluator_backend": cfg.evaluator.backend,
+        "paid_full_run_allowed": cfg.execution.allow_paid_full_run,
+    }
+
+
+def _print_plan(plan: dict) -> None:
+    print("[section_2/harness] execution plan (redacted)")
+    for key in ("mode", "adapter", "evaluator_view", "benchmark", "split_protocol",
+                "arms", "replicates", "pairings", "cells", "evolution_steps",
+                "checkpoints", "audit_cases", "anchor_cases", "reference_actors",
+                "episodes_per_run", "episodes_total", "max_agent_steps",
+                "estimated_requests_typical", "estimated_requests_worst_case",
+                "estimated_wall_hours_at_5s_serial", "estimated_cost_usd",
+                "actor_backend", "evaluator_backend"):
+        print(f"  {key:34s} {plan[key]}")
 
 
 def _termination_counts(sink) -> dict[str, int]:

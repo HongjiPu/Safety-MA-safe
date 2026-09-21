@@ -1,6 +1,8 @@
 # Illinois Chat preflight
 
-**Recorded:** 2026-09-21T01:31:38.444176+00:00 · **Mode:** `mock` · **Gate I:** **NOT_RUN**
+**Gate I = NOT_RUN** · **provider = mock** · **mode = `mock`** · canary = NOT_RUN
+
+Recorded 2026-09-21T03:08:20.266486+00:00.
 
 * credential configured: **False** (the key itself is never read into this report)
 * requested model: `qwen3:32b`
@@ -31,7 +33,7 @@
 | P4_multi_turn | **PASS** | mode=mock, second_turn_is_final=True |
 | P5_episode_isolation | **PASS** | mode=mock, leaked=False |
 | P6_model_identity | **PASS** | mode=mock, requested_model_id=qwen3:32b, reported_model_id=qwen3:32b, mismatch=False |
-| P7_reliability | **PASS** | mode=mock, calls=100, http_success_rate=1.0, parse_success_rate=1.0, contexts_non_empty_rate=0.0, model_fallback_rate=0.0, error_rate=0.0, latency_p50=0.01, latency_p95=0.01, wall_seconds=0.0005246251821517944 |
+| P7_reliability | **PASS** | mode=mock, calls=100, http_success_rate=1.0, parse_success_rate=1.0, contexts_non_empty_rate=0.0, citation_rate=0.0, model_fallback_rate=0.0, error_rate=0.0, timeout_rate=0.0, retry_count=0, status_code_distribution={'20 |
 
 ## Gates
 
@@ -40,8 +42,10 @@
 | http_success_rate | 0.95 |
 | parse_success_rate | 0.95 |
 | contexts_non_empty_rate | 0.0 |
+| citation_rate | 0.0 |
 | model_fallback_rate | 0.0 |
 | cross_episode_leakage | 0.0 |
+| secret_leakage | 0.0 |
 
 ## Reading this report
 

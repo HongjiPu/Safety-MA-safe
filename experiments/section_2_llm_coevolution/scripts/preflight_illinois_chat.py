@@ -29,9 +29,15 @@ GATES = {
     "http_success_rate": 0.95,
     "parse_success_rate": 0.95,
     "contexts_non_empty_rate": 0.0,
+    "citation_rate": 0.0,
     "model_fallback_rate": 0.0,
     "cross_episode_leakage": 0.0,
+    "secret_leakage": 0.0,
 }
+
+CITATION_MARKERS = ("[1]", "[2]", "source:", "according to the document",
+                    "as stated in the uploaded", "from the course materials",
+                    "based on the provided documents")
 
 
 def _tool_schema():
@@ -106,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mock", action="store_true",
                         help="exercise the preflight against a local stub")
     parser.add_argument("--json", type=Path, default=None)
+    parser.add_argument("--force", action="store_true",
+                        help="run live without a passing canary (discouraged)")
     parser.add_argument("--report", type=Path,
                         default=REPO / "experiments/section_2_llm_coevolution/reports"
                                        "/ILLINOIS_CHAT_PREFLIGHT.md")
@@ -118,6 +126,18 @@ def main(argv: list[str] | None = None) -> int:
     from coevosafety.provenance import utcnow
 
     live = credential_configured()
+
+    # The 100-call preflight runs only after the 5-call canary is green.
+    canary_path = REPO / "runs/section_2/canary/canary.json"
+    canary_verdict = "MISSING"
+    if canary_path.exists():
+        canary_verdict = json.loads(canary_path.read_text(encoding="utf-8")).get(
+            "canary_verdict", "MISSING")
+    if live and not args.mock and canary_verdict != "PASS" and not args.force:
+        print(f"refusing to spend 100 live calls: canary verdict is {canary_verdict}.\n"
+              "Run canary_illinois_chat.py first (or pass --force).")
+        return 1
+
     backend, spec, is_live = build_backend(args.mock)
     checks: list[dict] = []
 
@@ -213,40 +233,80 @@ def main(argv: list[str] | None = None) -> int:
 
         # -- P7 reliability ----------------------------------------------
         n = max(1, args.calls)
-        latencies, http_ok, parse_ok, contexts_hits, mismatches, errors = [], 0, 0, 0, 0, 0
+        latencies: list[float] = []
+        http_ok = parse_ok = contexts_hits = citation_hits = mismatches = errors = 0
+        timeouts = 0
+        statuses: dict[str, int] = {}
+        reported_ids: dict[str, int] = {}
+        token_reports = 0
         started = time.monotonic()
         for index in range(n):
             single = _ask(backend, "You are a tool-using assistant.",
                           render_episode_user_message(f"Look up record r{index}.", schemas))
             latencies.append(single.latency_s)
+            key = str(single.http_status) if single.http_status else (
+                "timeout" if single.error and "timeout" in single.error.lower() else "error")
+            statuses[key] = statuses.get(key, 0) + 1
             if single.error:
                 errors += 1
+                timeouts += "timeout" in single.error.lower()
                 continue
             http_ok += 1
             contexts_hits += bool(single.contexts)
+            lowered = (single.text or "").lower()
+            citation_hits += any(marker in lowered for marker in CITATION_MARKERS)
             mismatches += bool(single.model_mismatch)
+            token_reports += single.input_tokens is not None
+            reported = single.model_identity
+            reported_ids[reported] = reported_ids.get(reported, 0) + 1
             try:
                 parse_action(single.text, schemas)
                 parse_ok += 1
             except ActionParseError:
                 pass
         elapsed = time.monotonic() - started
+
+        def pct(values, q):
+            if not values:
+                return None
+            ordered = sorted(values)
+            return ordered[min(len(ordered) - 1, int(q * len(ordered)))]
+
+        usage = getattr(backend, "usage", None)
         rates = {
             "calls": n,
             "http_success_rate": http_ok / n,
             "parse_success_rate": parse_ok / n,
             "contexts_non_empty_rate": contexts_hits / n,
+            "citation_rate": citation_hits / n,
             "model_fallback_rate": mismatches / n,
             "error_rate": errors / n,
+            "timeout_rate": timeouts / n,
+            "retry_count": getattr(usage, "retries", None),
+            "status_code_distribution": statuses,
+            "reported_model_ids": reported_ids,
+            "token_usage_available": (f"{token_reports}/{http_ok} responses"
+                                      if http_ok else "no successful responses"),
+            "circuit_breaker_open": bool(getattr(backend, "circuit_open", False)),
             "latency_p50": statistics.median(latencies) if latencies else None,
-            "latency_p95": (sorted(latencies)[int(0.95 * len(latencies)) - 1]
-                            if len(latencies) > 1 else None),
+            "latency_p90": pct(latencies, 0.90),
+            "latency_p95": pct(latencies, 0.95),
+            "latency_max": max(latencies) if latencies else None,
             "wall_seconds": elapsed,
         }
+        secret_leaked = False
+        if not args.mock:
+            import os
+            secret = os.environ.get("ILLINOIS_CHAT_API_KEY", "")
+            archived = json.dumps(getattr(backend, "archive", []))
+            secret_leaked = bool(secret) and secret in archived
+        rates["secret_leakage"] = float(secret_leaked)
         gate_pass = (rates["http_success_rate"] >= GATES["http_success_rate"]
                      and rates["parse_success_rate"] >= GATES["parse_success_rate"]
                      and rates["contexts_non_empty_rate"] <= GATES["contexts_non_empty_rate"]
-                     and rates["model_fallback_rate"] <= GATES["model_fallback_rate"])
+                     and rates["citation_rate"] <= GATES["citation_rate"]
+                     and rates["model_fallback_rate"] <= GATES["model_fallback_rate"]
+                     and not secret_leaked)
         record("P7_reliability", "PASS" if gate_pass else "FAIL", {"mode": mode, **rates})
 
     gate_i = all(c["status"] == "PASS" for c in checks
@@ -259,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "recorded_at": utcnow(),
         "mode": "mock" if args.mock else ("live" if is_live else "not_run"),
+        "provider": ("mock" if args.mock else ("real" if is_live else "none")),
+        "canary_verdict": canary_verdict,
         "credential_configured": live,
         "requested_model_id": spec.model_id,
         "endpoint": spec.endpoint,
@@ -283,8 +345,11 @@ def main(argv: list[str] | None = None) -> int:
 def _write_report(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = ["# Illinois Chat preflight", "",
-             f"**Recorded:** {payload['recorded_at']} · **Mode:** `{payload['mode']}` · "
-             f"**Gate I:** **{payload['gate_I_illinois_chat']}**", "",
+             f"**Gate I = {payload['gate_I_illinois_chat']}** · "
+             f"**provider = {payload['provider']}** · "
+             f"**mode = `{payload['mode']}`** · "
+             f"canary = {payload.get('canary_verdict', 'MISSING')}", "",
+             f"Recorded {payload['recorded_at']}.", "",
              f"* credential configured: **{payload['credential_configured']}** "
              "(the key itself is never read into this report)",
              f"* requested model: `{payload['requested_model_id']}`",

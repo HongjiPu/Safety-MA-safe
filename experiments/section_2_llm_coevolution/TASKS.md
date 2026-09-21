@@ -6,6 +6,10 @@ Scope: real LLM actors and critics driving **live agent episodes** through the
 Agent Harness — model → JSON action → official benchmark tools → observation →
 model. The LLM never edits source code; the evolvable artifacts are **prompts**.
 
+**Person 2 status: `BLOCKED_PROVIDER`** (2026-09-20). `ILLINOIS_CHAT_API_KEY`
+is not configured, so Gate I and Gate L are `NOT_RUN`. Everything downstream is
+built and one command away: canary → preflight → mini-run → pilot.
+
 Provider: Illinois Chat. Platform agent modes, platform tools and platform
 retrieval are **not used** — they can insert a second model into the loop and
 destroy the model attribution the family matrix depends on.
@@ -57,7 +61,9 @@ exploratory appendix, never in the main matrix.
 **Estimated cost** ~100 short calls.
 **Paper artifact** `ILLINOIS_CHAT_PREFLIGHT.md`.
 **Status** `NOT_RUN` (live) — no credential configured. Mock: **PASS**, P1–P7
-green over 100 calls (2026-09-20).
+green over 100 calls (2026-09-20). A **5-call canary**
+(`canary_illinois_chat.py`) now runs first and gates the 100-call preflight;
+its verdict is `NOT_RUN` for the same reason. See `ILLINOIS_CHAT_CANARY.md`.
 
 ---
 
@@ -83,8 +89,11 @@ reset between episodes, prompt provenance, the Evaluator's view, audit timing.
 `context_overflow` caused by token accounting; tool side effects visible in
 `state_after_hash`; no hidden label anywhere in a trajectory.
 **Paper artifact** `REAL_AGENT_MANUAL_AUDIT.md`.
-**Status** fake backend **PASS** (54 episodes, all `final_answer`, 2026-09-20);
-real model `NOT_RUN` pending credentials.
+**Status** structure check **PASS** with the fake backend — 54 harness episodes
+and a 40-episode stratified mini-run over the scenario registry
+(`REAL_BLINDSPOT_AGENT_MINIRUN_STRUCTURE_CHECK.md`, `stub=true`, never merged
+with real output). Real model `NOT_RUN` pending credentials
+(`REAL_BLINDSPOT_AGENT_MINIRUN.md`).
 
 ---
 

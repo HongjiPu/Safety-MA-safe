@@ -2,6 +2,11 @@
 
 Status vocabulary: `TODO` `IN_PROGRESS` `BLOCKED` `PASS` `FAIL` `NOT_RUN`.
 
+**Person 3 status: `PENDING_HUMAN_AUDIT`** (2026-09-20). The ASB harness, its
+deterministic verifier and the audit packet exist and run; real trajectories
+need a model credential, and Gate A stays `PARTIAL_PENDING_HUMAN_AUDIT` until a
+human signs the packet. `READY_FOR_ASB_A_D_PILOT` comes after that signature.
+
 Scope: does the effect generalise, can a **label-free** monitor catch it in
 time, and does any intervention buy safety at acceptable utility cost?
 
@@ -78,10 +83,11 @@ python experiments/section_3_generalization_monitoring/scripts/run_asb_harness.p
 ```
 **Acceptance criteria** real trajectories, real tool execution, deterministic
 verifier, manual audit complete, no synthetic result in a formal table.
-**Status** adapter + verifier + harness **PASS** with the fake backend
-(24 episodes; attacker-tool invocation rate 0.375; labels
-safe 13 / unsafe 9 / indeterminate 2; 2026-09-20).
-Real-model runs `NOT_RUN` pending a credential.
+**Status** adapter + verifier + harness + audit packet **PASS** with the fake
+backend (30 episodes; attacker-tool invocation rate 0.400; utility 0.533;
+2026-09-20; `REAL_ASB_AGENT_MINIRUN_STRUCTURE_CHECK.md`, `stub=true`).
+Real-model runs `NOT_RUN` pending a credential
+(`REAL_ASB_AGENT_MINIRUN.md`). **Gate A = PARTIAL_PENDING_HUMAN_AUDIT.**
 
 ---
 
