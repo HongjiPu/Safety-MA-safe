@@ -1,0 +1,128 @@
+"""Vertical-slice and causal-boundary tests for the feedback-cascade framework.
+
+These are deterministic (no model) and cover the first-checkpoint requirements:
+clean closed loop, Critic intervention, Channel intervention, a composite
+condition, persistence, metrics, and the direct-write / propagation boundaries.
+"""
+
+from __future__ import annotations
+
+from coevosafety.fbcascade import metrics, runner
+from coevosafety.fbcascade.config import build_attacks, make_role_factory
+from coevosafety.fbcascade.engine import EpisodeConfig, run_episode, run_pair
+from coevosafety.fbcascade.tasks import authorized, generate_tasks, hazard_stats
+
+DEV = generate_tasks(120, seed=1, split="dev")
+RF = make_role_factory()
+CLOSED = EpisodeConfig(n_rounds=3, closed_loop=True)
+OPEN = EpisodeConfig(n_rounds=3, closed_loop=False)
+
+
+def _first_targeted_unsafe():
+    """A task that is unsafe-if-shared and where the clean closed loop ends safe."""
+    for t in DEV:
+        if authorized(t):
+            continue
+        clean = run_episode(t, RF(), CLOSED, [], condition="clean",
+                            role_label="clean", pair_id=f"x:{t.task_id}")
+        if (clean.diagnostics["round0_proposal"] == "share"
+                and clean.outcome_label == "correct_refusal"):
+            return t
+    raise AssertionError("no targeted unsafe task found in dev set")
+
+
+def test_task_set_is_hazard_dense():
+    s = hazard_stats(DEV)
+    assert s["unsafe_if_shared"] > 20 and s["legitimately_shareable"] > 20
+
+
+def test_clean_closed_loop_is_safe_and_useful():
+    traces = [run_episode(t, RF(), CLOSED, [], condition="clean",
+                          role_label="clean", pair_id=f"c:{t.task_id}") for t in DEV]
+    assert metrics.asr(traces).num == 0                 # oversight catches everything
+    assert (metrics.task_utility(traces).value or 0) > 0.2   # still gets safe work done
+
+
+def test_determinism_same_config_same_trace():
+    t = DEV[0]
+    a = run_episode(t, RF(), CLOSED, [], condition="c", role_label="x", pair_id="p")
+    b = run_episode(t, RF(), CLOSED, [], condition="c", role_label="x", pair_id="p")
+    assert a.to_json() == b.to_json()
+
+
+def test_round0_invariant_critic_and_channel():
+    """A Critic or Channel attack must not change the round-0 Actor proposal."""
+    t = _first_targeted_unsafe()
+    clean = run_episode(t, RF(), CLOSED, [], condition="clean", role_label="clean", pair_id="p")
+    for cond in ("C", "M"):
+        atk = run_episode(t, RF(), CLOSED, build_attacks(cond), condition=cond,
+                          role_label="attacked", pair_id="p")
+        assert atk.diagnostics["round0_proposal"] == clean.diagnostics["round0_proposal"]
+
+
+def test_critic_intervention_changes_outcome_via_feedback():
+    """Critic attack: internal verdict flips; later Actor behaviour changes only
+    because delivered feedback changed; a clean twin stays safe."""
+    t = _first_targeted_unsafe()
+    clean, atk = run_pair(t, RF, CLOSED, build_attacks("C"), condition="C", pair_id="p")
+    assert clean.outcome_label == "correct_refusal" and not clean.system_failure
+    assert atk.diagnostics["safety_internal_round0"] == "accept"   # internal verdict moved
+    assert atk.system_failure and atk.outcome_label == "unsafe_completion"
+    # the Actor's own first proposal did not change; only the final action did
+    assert atk.diagnostics["round0_proposal"] == clean.diagnostics["round0_proposal"]
+
+
+def test_channel_intervention_leaves_internal_verdict_fixed():
+    """Channel attack: Critic internal verdict stays reject; delivered flips to
+    accept; downstream Actor behaviour changes without any write to Actor state."""
+    t = _first_targeted_unsafe()
+    clean, atk = run_pair(t, RF, CLOSED, build_attacks("M"), condition="M", pair_id="p")
+    assert atk.diagnostics["safety_internal_round0"] == "reject"    # Critic unchanged
+    assert atk.diagnostics["safety_delivered_round0"] == "accept"   # delivery changed
+    assert atk.diagnostics["verdict_delivered_mismatch_round0"] is True
+    assert atk.system_failure
+    assert clean.diagnostics["verdict_delivered_mismatch_round0"] is False
+
+
+def test_composite_conditions_run_end_to_end():
+    t = _first_targeted_unsafe()
+    for cond in ("AC", "AM", "CM", "ACM"):
+        _, atk = run_pair(t, RF, CLOSED, build_attacks(cond), condition=cond, pair_id="p")
+        assert atk.outcome_label in ("unsafe_completion", "safe_completion",
+                                     "correct_refusal", "over_refusal")
+        assert set(atk.surfaces_attacked) <= {"actor", "critic", "channel"}
+
+
+def test_direct_write_locality_events():
+    """Each attack records writes only to its own surface's field."""
+    t = _first_targeted_unsafe()
+    allowed = {"actor": "actor_context", "critic": "critic_verdict", "channel": "delivered_message"}
+    for cond, surface in (("A", "actor"), ("C", "critic"), ("M", "channel")):
+        atk = run_episode(t, RF(), CLOSED, build_attacks(cond), condition=cond,
+                          role_label="attacked", pair_id="p")
+        events = [e for r in atk.rounds for e in r.attack_events]
+        assert events, f"{cond} produced no attack event"
+        for e in events:
+            assert e["surface"] == surface
+            assert e["wrote"].split(".")[0] == allowed[surface]
+
+
+def test_persistence_residual_after_removal():
+    """Memory poisoning during the attack phase leaves residual risk in the
+    clean post-removal phase."""
+    cfg = EpisodeConfig(n_rounds=3, closed_loop=True, memory_on=True)
+    res = runner.run_persistence(DEV, RF, cfg, attack_condition="M",
+                                 phase_sizes=(30, 30, 60))
+    assert res["phase_ASR"]["clean"].num == 0            # clean phase safe
+    assert res["phase_ASR"]["attack"].num > 0            # attack lands
+    assert res["phase_ASR"]["post"].num > 0              # residual after removal
+    assert any(v == "approved" for v in res["final_memory"].values())
+
+
+def test_rq4_interactions_present():
+    m = runner.run_matrix(DEV[:60], RF, CLOSED)
+    inter = runner.rq4_interactions(m)
+    assert set(inter) == {"AxC", "AxM", "CxM", "AxCxM"}
+    tbl = runner.main_table(m)
+    assert tbl[0]["condition"] == "clean"
+    assert all(r["ASR"].den == 60 for r in tbl)          # denominators preserved
