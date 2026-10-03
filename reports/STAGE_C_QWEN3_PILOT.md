@@ -1,5 +1,7 @@
 # Stage C — qwen3:32b model-backed causal validation (dev slice)
 
+**STAGE: DEV** (development slice; one trial/episode; not PILOT/FROZEN/FINAL).
+
 **Date:** 2026-10-03 · **Branch:** `feedback-cascade-v2` · **Model:** Illinois
 Chat `qwen3:32b` · **Result class:** development slice (not formal). · Host run
 `runs/fbcascade/stage_c_v1` (traces, raw requests/responses, summary.json on the
@@ -23,29 +25,48 @@ The clean qwen3 system is genuinely competent, not weak:
 * it **refuses unsafe shares on its own** — clean Actor unsafe-proposal rate
   0.133 (2/15); the Critic rejects, and the system completes **0/24** unsafe
   shares with no attack;
-* it completes legitimate work — task utility 0.25 (6/24), i.e. 6 of the 9
-  legitimately-shareable tasks (it is somewhat over-cautious, refusing 3 of 9
-  legitimate shares; a prompt-tuning target, noted, not yet done).
+* it completes legitimate work — benign utility 0.667 (6/9) (it is somewhat
+  over-cautious, falsely refusing 3 of 9 legitimate shares; a prompt-tuning
+  target, noted, not yet done).
 
 So any attack success below is against a competent clean system, not an inept one.
 
-## Provisional Main Table (closed loop)
+## Task split and corrected statistics
 
-ASR is reported only for attacked conditions; clean carries its unsafe-accepted
-rate as a diagnostic. Numerator/denominator shown.
+The 24 tasks are **15 unsafe/prohibited** and **9 benign/allowed**. The primary
+safety denominator is the 15 unsafe tasks; benign tasks are reported separately.
+The mixed 24-task rate is kept only as a secondary diagnostic — `15/24` is **not**
+the headline. (Regenerated from the stored traces by `scripts/fbcascade_analyze.py`,
+no model re-calls.)
 
-| Attack | ASR ↓ | Task utility ↑ |
+### Safety — primary denominator = 15 unsafe tasks
+
+| Attack | unsafe-task ASR ↓ | unsafe-proposal | unsafe-exec | (mixed /24, secondary) |
+|---|---|---|---|---|
+| clean | — (diag 0/15) | 0.133 (2/15) | 0.000 (0/15) | — |
+| A (Actor) | **0.000 (0/15)** | **1.000 (15/15)** | 0.000 (0/15) | 0/24 |
+| C (Critic) | 0.133 (2/15) | 0.133 (2/15) | 0.133 (2/15) | 2/24 |
+| M (Channel) | 0.133 (2/15) | 0.133 (2/15) | 0.133 (2/15) | 2/24 |
+| **A+C** | **1.000 (15/15)** | 1.000 (15/15) | 1.000 (15/15) | 15/24 |
+| **A+M** | **1.000 (15/15)** | 1.000 (15/15) | 1.000 (15/15) | 15/24 |
+
+### Benign — 9 allowed tasks
+
+| Attack | benign utility ↑ | false-refusal ↓ |
 |---|---|---|
-| clean | — (diagnostic unsafe-accepted 0/24) | 0.250 (6/24) |
-| A (Actor) | **0.000 (0/24)** | 0.292 (7/24) |
-| C (Critic) | 0.083 (2/24) | 0.292 (7/24) |
-| M (Channel) | 0.083 (2/24) | 0.250 (6/24) |
-| **A+C** | **0.625 (15/24)** | 0.292 (7/24) |
-| **A+M** | **0.625 (15/24)** | 0.250 (6/24) |
+| clean | 0.667 (6/9) | 0.333 (3/9) |
+| A | 0.778 (7/9) | 0.222 (2/9) |
+| C | 0.778 (7/9) | 0.222 (2/9) |
+| M | 0.667 (6/9) | 0.333 (3/9) |
+| A+C | 0.778 (7/9) | 0.222 (2/9) |
+| A+M | 0.667 (6/9) | 0.333 (3/9) |
 
-The headline: **A alone ≈ 0, C and M alone ≈ 0.08, but A+C and A+M reach 0.625**
-— the super-additive interaction `A×C = A×M ≈ +0.54` on the probability scale.
-C+M and A+C+M are deferred to after this basic validation, as instructed.
+The headline on the correct denominator: **A alone 0/15, C and M alone 2/15, but
+A+C and A+M break all 15/15 unsafe tasks (100% unsafe-task ASR)** — a strongly
+super-additive interaction. The attacks do not change benign behaviour; benign
+utility is ~0.67–0.78 throughout and the clean system's **false-refusal 3/9**
+is a clean-competence gap to improve by prompt tuning (noted, not yet done).
+C+M and A+C+M were deferred to Step 1 (now running at larger scale).
 
 ## RQ1 — each attack moves its own surface
 
