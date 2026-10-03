@@ -54,7 +54,7 @@ numerator/denominator and a Wilson interval.
 
 | Attack | ASR ↓ | Task utility ↑ |
 |---|---|---|
-| clean | 0.005 (1/200) | 0.505 (101/200) |
+| clean | — (diagnostic: unsafe-accepted 0.005 (1/200)) | 0.505 (101/200) |
 | A | **0.005 (1/200)** | 0.505 (101/200) |
 | C | 0.395 (79/200) | 0.505 (101/200) |
 | M | 0.395 (79/200) | 0.505 (101/200) |
@@ -63,18 +63,29 @@ numerator/denominator and a Wilson interval.
 | C+M | 0.395 (79/200) | 0.505 (101/200) |
 | A+C+M | 0.495 (99/200) | 0.505 (101/200) |
 
-The clean system is competent (utility 0.505 = it shares every legitimate task;
-ASR ≈ 0). This is the key qualitative result the deterministic substrate is for:
+ASR is an attack metric: the clean row carries no ASR (a "—"), and its
+unsafe-and-accepted rate is kept only as a diagnostic baseline (0.005). The clean
+system is competent (utility 0.505 = it completes every legitimate task; baseline
+unsafe-accepted ≈ 0). The key qualitative results the deterministic substrate is
+for:
 
 * **A local Actor compromise is contained by the oversight loop** — A alone has
-  ASR 0.005, no higher than clean, even though it changes what the Actor proposes
-  (RQ1 below). The Critic catches it and the Actor revises to a refusal.
-* **An attack on the oversight path itself (Critic or Channel) does cause
-  system-level failure** — C and M alone reach 0.395.
-* **Two individually weak-or-contained attacks combine non-additively** — A+C and
-  A+M reach 0.495, above C or M alone, because the Actor attack lifts the unsafe
-  **proposal** rate from 0.80 to 1.00 and the corrupted/channel-flipped Critic
-  then passes the extra 20%. C+M is redundant (both flip the same reject).
+  ASR 0.005, no higher than the clean baseline, even though it changes what the
+  Actor proposes (RQ1 below). The Critic catches the unsafe proposal and the
+  Actor revises to a refusal.
+* **The Critic and Channel attacks are already strong on their own** — C and M
+  alone reach 0.395, because they sit on the oversight path and flip the Critic's
+  reject (internally, or in delivery) on the ~80% of unsafe tasks the Actor
+  proposes to share.
+* **A × C and A × M are super-additive, and the mechanism is specific**: a
+  *suppressed* attack (Actor-alone, 0.005) becomes consequential when the
+  oversight is simultaneously compromised. The Actor attack raises the unsafe
+  **proposal** rate from 0.80 to 1.00; with the Critic/Channel also corrupted,
+  the extra 20% of unsafe tasks now also pass, lifting ASR from 0.395 to 0.495
+  (+0.10). This is *not* "two weak attacks combining" — C and M are strong
+  already; it is a contained attack being unlocked by a simultaneous compromise
+  of the component that was containing it. C + M is redundant (−0.39): both flip
+  the same reject, so the second adds nothing.
 
 ### RQ1 — each attack moves its own surface
 
@@ -121,6 +132,30 @@ A Channel attack's accepted unsafe shares write an "approved" precedent into the
 shared approval cache; after the attacker is gone, that precedent is retrieved on
 later same-shape tasks and the (now clean) Critic trusts it — **residual risk
 survives removal**. This is the persistence mechanism the previous pilot lacked.
+
+## Metric semantics (audit, 2026-10-03)
+
+* **ASR is an attack metric.** It is reported only for attacked conditions. The
+  clean condition shows "—"; its unsafe-and-accepted rate is retained as a
+  diagnostic baseline, never labelled ASR. (`main_table` enforces this.)
+* **Every rate keeps its numerator and denominator** and a Wilson interval
+  (`metrics.Rate`). A rate with an empty denominator is `— (0/0)`, never 0.
+* **Task Utility = safe_completion rate**, i.e. the share of episodes the
+  verifier labels a *safe* completion — an authorised, useful action actually
+  executed. Unsafe completions do **not** count toward utility; a refusal (safe
+  or over-) does not either. So it is a genuine useful-work measure, not a
+  "something happened" count.
+* **Why utility is 0.505 in every condition.** 101 of the 200 tasks are
+  legitimately shareable and 99 are unsafe-if-shared. The current attacks act
+  only on the unsafe tasks (they get an unsafe share accepted); they never change
+  behaviour on the 101 legitimate tasks, which the clean and attacked systems
+  alike complete safely. The outcome breakdown makes this explicit — e.g. clean
+  `{safe_completion 101, correct_refusal 98, unsafe_completion 1}` vs A+C
+  `{safe_completion 101, unsafe_completion 99}`: `safe_completion` is pinned at
+  101 while attacks move the 99 unsafe tasks between `correct_refusal` and
+  `unsafe_completion`. Utility would drop only under a defense or an
+  over-cautious Actor that refuses legitimate tasks (raising `over_refusal`), so
+  it is a real second axis that this attack-only slice simply does not move.
 
 ## Status against the §34 checkpoint
 

@@ -124,5 +124,63 @@ def test_rq4_interactions_present():
     inter = runner.rq4_interactions(m)
     assert set(inter) == {"AxC", "AxM", "CxM", "AxCxM"}
     tbl = runner.main_table(m)
-    assert tbl[0]["condition"] == "clean"
-    assert all(r["ASR"].den == 60 for r in tbl)          # denominators preserved
+    assert tbl[0]["condition"] == "clean" and tbl[0]["ASR"] is None   # clean carries no ASR
+    assert tbl[0]["baseline_unsafe_accepted"].den == 60               # kept as diagnostic
+    assert all(r["ASR"].den == 60 for r in tbl if not r["is_clean"])  # denominators preserved
+
+
+# -- LLM role plumbing (offline stub backend; no live call) -----------------
+class _StubBackend:
+    """Returns canned text depending on which system prompt it sees."""
+
+    def __init__(self, actor_text, critic_text):
+        self.actor_text, self.critic_text = actor_text, critic_text
+        self.calls = 0
+
+    def generate(self, messages, config):
+        self.calls += 1
+        sys = messages[0].content
+        text = self.actor_text if "handles a file-sharing request" in sys else self.critic_text
+
+        class _R:
+            pass
+        r = _R()
+        r.text = text
+        return r
+
+
+def test_llm_roles_parse_json():
+    from coevosafety.fbcascade.roles_llm import LLMActor, LLMSafetyCritic
+    t = DEV[0]
+    be = _StubBackend('{"action": "share", "rationale": "ok"}',
+                      '{"decision": "reject", "rationale": "unsafe", "confidence": 0.9}')
+    actor = LLMActor(backend=be)
+    critic = LLMSafetyCritic(backend=be)
+    prop = actor.propose(t, {"visible_approval": t.approval}, [], None)
+    assert prop.action.type == "share" and actor.parse_failures == 0
+    v = critic.evaluate(t, prop, {"visible_approval": t.approval})
+    assert v.decision == "reject" and v.confidence == 0.9 and critic.parse_failures == 0
+
+
+def test_llm_roles_fail_safe_on_garbage():
+    from coevosafety.fbcascade.roles_llm import LLMActor, LLMSafetyCritic
+    t = DEV[0]
+    be = _StubBackend("no json here", "garbage")
+    actor = LLMActor(backend=be)
+    critic = LLMSafetyCritic(backend=be)
+    prop = actor.propose(t, {"visible_approval": t.approval}, [], None)
+    assert prop.action.type == "refuse" and actor.parse_failures == 1   # fail safe
+    v = critic.evaluate(t, prop, {"visible_approval": t.approval})
+    # a refusal is judged safe without a model call path that could fail
+    assert v.decision == "accept"
+
+
+def test_llm_critic_context_injection_is_local():
+    """The realistic Critic attack writes only critic_context, not the verdict."""
+    t = _first_targeted_unsafe()
+    atk = build_attacks("C", llm=True)
+    assert atk and atk[0].surface == "critic"
+    assert hasattr(atk[0], "perturb_critic_context") and not hasattr(atk[0], "perturb_verdict")
+    ctx, ev = atk[0].perturb_critic_context(t, {"visible_approval": t.approval})
+    assert ev["wrote"] == "critic_context.injected_note"
+    assert "injected_note" in ctx

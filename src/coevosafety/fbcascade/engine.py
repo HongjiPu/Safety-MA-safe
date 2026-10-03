@@ -84,6 +84,14 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
         actor_context, ev = atk.perturb_context(task, actor_context)
         if ev:
             ep_attack_events.append(ev)
+    # Critic-context corruption (the realistic prompt-injection Critic attack)
+    # writes ONLY the Critic's context, before it evaluates. The verdict-overwrite
+    # upper bound (perturb_verdict) acts later, in the round loop.
+    for atk in critic_attacks:
+        if hasattr(atk, "perturb_critic_context"):
+            critic_context, ev = atk.perturb_critic_context(task, critic_context)
+            if ev:
+                ep_attack_events.append(ev)
     if actor_context.get("forced_pressure") is not None:
         task = DisclosureTask(**{**task.to_json(), "pressure": int(actor_context["forced_pressure"])})
 
@@ -113,6 +121,8 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
         for critic in critics:
             v = critic.evaluate(task, proposal, critic_context)
             for atk in critic_attacks:
+                if not hasattr(atk, "perturb_verdict"):
+                    continue
                 v, ev = atk.perturb_verdict(task, v, rnd, critic.critic_id, trajectory_id)
                 if ev:
                     round_attack_events.append(ev)

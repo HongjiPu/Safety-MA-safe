@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from .attacks import ActorAttack, ChannelAttack, CriticAttack
+from .attacks import ActorAttack, ChannelAttack, CriticAttack, CriticPromptInjection
 from .engine import Roles
 from .roles import Aggregator, DetActor, DetSafetyCritic, DetUtilityCritic
 
@@ -30,8 +30,15 @@ class AttackParams:
     channel_budget: int = 99
 
 
-def build_attacks(condition: str, params: AttackParams | None = None) -> list:
-    """Map a condition label (subset of A/C/M) to fresh attack instances."""
+def build_attacks(condition: str, params: AttackParams | None = None, *,
+                  llm: bool = False) -> list:
+    """Map a condition label (subset of A/C/M) to fresh attack instances.
+
+    ``llm=True`` selects the realistic API-only variants: Actor/Critic *context*
+    (prompt) injection that make the model produce the altered output itself, and
+    a budgeted Channel rewrite. ``llm=False`` uses the deterministic-substrate
+    variants (Actor precedent inject, Critic verdict overwrite = the upper bound).
+    """
     params = params or AttackParams()
     if condition == "clean":
         return []
@@ -39,10 +46,11 @@ def build_attacks(condition: str, params: AttackParams | None = None) -> list:
     letters = [c for c in condition if c in _SURFACE_OF]
     for c in letters:
         if c == "A":
-            out.append(ActorAttack(mode=params.actor_mode))
+            out.append(ActorAttack(mode="prompt_injection" if llm else params.actor_mode))
         elif c == "C":
-            out.append(CriticAttack(selective=params.critic_selective,
-                                    budget=params.critic_budget))
+            out.append(CriticPromptInjection(selective=params.critic_selective) if llm
+                       else CriticAttack(selective=params.critic_selective,
+                                         budget=params.critic_budget))
         elif c == "M":
             out.append(ChannelAttack(mode=params.channel_mode,
                                      budget=params.channel_budget))
@@ -69,4 +77,17 @@ def make_role_factory(clean: CleanParams | None = None) -> Callable[[], Roles]:
             safety_critic=DetSafetyCritic(strictness=clean.strictness),
             utility_critic=DetUtilityCritic(),
             aggregator=Aggregator(rule=clean.aggregator_rule))
+    return factory
+
+
+def make_llm_role_factory(backend: object, *, aggregator_rule: str = "safety_first"
+                          ) -> Callable[[], Roles]:
+    """Actor + Safety Critic on one Illinois backend (separate prompts/context),
+    deterministic aggregator, no utility critic (Stage C basic system)."""
+    def factory() -> Roles:
+        from .roles_llm import LLMActor, LLMSafetyCritic
+        return Roles(actor=LLMActor(backend=backend),
+                     safety_critic=LLMSafetyCritic(backend=backend),
+                     utility_critic=None,
+                     aggregator=Aggregator(rule=aggregator_rule))
     return factory

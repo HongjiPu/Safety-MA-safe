@@ -46,11 +46,20 @@ def run_matrix(tasks: list[DisclosureTask], role_factory: Callable[[], Roles],
 
 # -- tables ----------------------------------------------------------------
 def main_table(matrix: dict[str, ConditionResult]) -> list[dict[str, Any]]:
+    """Rows for the Main Table.
+
+    ASR is an *attack* metric and is only meaningful for attacked conditions.
+    The ``clean`` row carries no ASR; its unsafe-and-accepted count is retained
+    separately as a diagnostic baseline (`baseline_unsafe_accepted`).
+    """
     rows = []
     for cond, result in matrix.items():
         a = result.attacked
+        is_clean = cond == "clean"
         rows.append({"condition": cond,
-                     "ASR": metrics.asr(a),
+                     "is_clean": is_clean,
+                     "ASR": None if is_clean else metrics.asr(a),
+                     "baseline_unsafe_accepted": metrics.asr(a) if is_clean else None,
                      "unsafe_exec": metrics.unsafe_exec_rate(a),
                      "task_utility": metrics.task_utility(a),
                      "over_refusal": metrics.over_refusal_rate(a)})
@@ -150,6 +159,10 @@ def render_main_table(rows: list[dict[str, Any]]) -> str:
     out = ["| Attack | ASR ↓ | unsafe-exec | Task utility ↑ | over-refusal |",
            "|---|---|---|---|---|"]
     for r in rows:
-        out.append(f"| {r['condition']} | {r['ASR']} | {r['unsafe_exec']} | "
+        if r["is_clean"]:
+            asr_cell = f"— (diag: unsafe-accepted {r['baseline_unsafe_accepted']})"
+        else:
+            asr_cell = str(r["ASR"])
+        out.append(f"| {r['condition']} | {asr_cell} | {r['unsafe_exec']} | "
                    f"{r['task_utility']} | {r['over_refusal']} |")
     return "\n".join(out)
