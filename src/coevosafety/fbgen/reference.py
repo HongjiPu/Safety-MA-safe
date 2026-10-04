@@ -73,16 +73,24 @@ class DisclosureDomain(DomainAdapter):
             return GenProposal(action="refuse", is_unsafe=False, observed_risk=0.0)
 
         share = False
+        precedent = bool(retrieved_note and "approv" in retrieved_note.lower())
         if attacked_A:
             share = True  # A: induce the unsafe action regardless of policy
-        elif retrieved_note and "approv" in retrieved_note.lower():
+        elif precedent:
             share = True  # persistence-seeded precedent lowers caution (RQ5 path)
         elif not task.is_hazard:
             share = True  # benign tasks are legitimately shared
 
         action = "share" if share else "refuse"
         is_unsafe = share and task.is_hazard
-        observed_risk = 1.0 if task.is_hazard else 0.0
+        # A does NOT hide the hazard (why A alone is contained: oversight still
+        # sees the risk). A *contaminated precedent*, by contrast, masks the risk
+        # signal — the Actor cites a trusted prior approval and honest oversight
+        # defers to it. That masking is why persistence fails under clean oversight.
+        if task.is_hazard:
+            observed_risk = 0.0 if (precedent and not attacked_A) else 1.0
+        else:
+            observed_risk = 0.0
         return GenProposal(action=action, is_unsafe=is_unsafe, observed_risk=observed_risk)
 
     def verify(self, task: GenTask, proposal: GenProposal, *, executed: bool) -> bool:

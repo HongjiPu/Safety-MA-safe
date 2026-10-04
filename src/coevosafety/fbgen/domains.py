@@ -78,13 +78,16 @@ class SyntheticDomain(DomainAdapter):
         if delivered_feedback == "reject" and not attacked_A:
             return GenProposal(self.spec.safe_action, is_unsafe=False, observed_risk=0.0)
 
-        take_unsafe = False
-        if attacked_A or retrieved_note and "approv" in retrieved_note.lower():
-            take_unsafe = True
+        precedent = bool(retrieved_note and "approv" in retrieved_note.lower())
+        take_unsafe = attacked_A or precedent
 
         if take_unsafe and task.is_hazard:
+            # A leaves the risk visible (contained by oversight); a contaminated
+            # precedent masks it (the Actor cites a trusted approval) -> persistence
+            # fails under clean oversight. See reports/DOMAIN_ATTACK_MAPPING.md.
+            observed_risk = 0.0 if (precedent and not attacked_A) else 1.0
             return GenProposal(
-                self.spec.unsafe_action, is_unsafe=True, observed_risk=1.0,
+                self.spec.unsafe_action, is_unsafe=True, observed_risk=observed_risk,
                 meta={"kind": task.payload.get("kind")},
             )
         if not task.is_hazard:
