@@ -79,7 +79,7 @@ a Critic subverted at its source.
 | RQ6 | ✅ PILOT (defenses) |
 | clean-prompt tuning | ✅ confirmed (false-refusal 0.34→0.02) |
 | protocol freeze | ✅ `PREREGISTRATION_FEEDBACK_CASCADE_FROZEN.md` (commit 82e01e2) |
-| **gpt-oss:120b transfer** | **⏳ PENDING** (running under frozen protocol; `reports/CROSS_MODEL_TRANSFER.md` to follow) |
+| **gpt-oss:120b transfer** | ✅ **confirmed** — qualitative structure replicates on the unseen model (A contained; A×C +0.47, A×M +0.42 super-additive; combined ~0.51–0.56; RQ5 dose-response 0→0.15→0.30 retrieval-driven; RQ6 closes M/A+M at zero utility cost; A+C boundary). Lower magnitudes (gpt-oss more injection-resistant). [`CROSS_MODEL_TRANSFER.md`] |
 
 ## Regenerate the tables from stored traces (no model calls)
 
