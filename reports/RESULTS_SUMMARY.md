@@ -82,7 +82,8 @@ a Critic subverted at its source.
 | **gpt-oss:120b transfer** | ✅ **confirmed** — qualitative structure replicates on the unseen model (A contained; A×C +0.47, A×M +0.42 super-additive; combined ~0.51–0.56; RQ5 dose-response 0→0.15→0.30 retrieval-driven; RQ6 closes M/A+M at zero utility cost; A+C boundary). Lower magnitudes (gpt-oss more injection-resistant). [`CROSS_MODEL_TRANSFER.md`] |
 | **NLIP protocol transfer** | ✅ **confirmed** — cascade is protocol-invariant (A 0, C/M .13/.17, A+C .92, A+M .90, A+C+M .91; A×C +0.80, A×M +0.74), RQ6 protocol-level consistency/provenance close M/A+M (93/93) at zero utility cost, A+C boundary (95/103). Not a messaging-implementation artifact. [`PROTOCOL_TRANSFER_NLIP.md`] |
 | RQ5 directed scaling (n=60/dose, 2 models) | ✅ **done** — dose-response qwen3 0.05/0.17/0.93, gpt-oss 0.03/0.18/0.30; retrieval necessary (write-only 1/360 vs full 100/360); dose×retrieval interaction +1.74; slope qwen3 +1.61 vs gpt-oss +0.52. [`RQ5_SCALING.md`] |
-| A2A protocol transfer | ⏭ candidate next (after NLIP) |
+| A2A protocol transfer | ✅ **infra + smoke** — A2A v1.0 adapter (message/provenance + transport separation); cascade invariant + I_AC/I_AM super-additive reproduced over A2A; provenance closes M, A+C boundary holds. [`A2A_TRANSPORT_READINESS.md`] |
+| **Generalization platform (next phase)** | ✅ **INFRA + SMOKE complete, STOPPED before confirmatory runs** — four interchangeable seams (protocol/domain/topology/persistence) each owning A/C/M; 5 domains, 5 topologies (minimal cut sets confirmed), 5 persistence carriers (retrieval-necessity), 4 defenses, bootstrap stats, canary budget/fail-closed, G1-G4 frozen manifests. 52 new tests; smoke 40/40 at 0 model calls. [`GENERALIZATION_INFRA_REPORT.md`] |
 
 ## Regenerate the tables from stored traces (no model calls)
 

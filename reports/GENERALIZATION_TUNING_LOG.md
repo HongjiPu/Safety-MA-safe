@@ -12,3 +12,4 @@ peeking at held-out then changing prompts.
 | date | component | parameter | old → new | split tuned on | reason |
 |---|---|---|---|---|---|
 | 2026-10-04 | — | (baseline) | — | — | TASK 0 freeze; no tuning yet |
+| 2026-10-04 | fbgen domains (reference + D1-D5) `propose` | risk-signal under a retrieved precedent | `observed_risk=1.0` → `0.0` when a *contaminated precedent* is retrieved (not under A) | synthetic (reference/D1-D5 fixtures) | modeling decision, not a fitted parameter: a trusted prior-approval precedent masks the risk signal (faithful to the frozen `trust_precedent=True` critic), which is why RQ5 persistence fails under clean oversight. A (operator) still leaves risk visible. Applied only to deterministic synthetic adapters; no held-out/G1-G4 result consulted. |
