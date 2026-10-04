@@ -1,0 +1,56 @@
+# A2A transport readiness (TASK 2/3)
+
+**STAGE: INFRA + SMOKE** · **Date:** 2026-10-04 · **Adapter:**
+`src/protocols/a2a_adapter.py` · **Config:** `configs/protocols/a2a.yaml` ·
+**Smoke:** `tests/protocols/test_a2a_adapter.py` (10 tests, offline, deterministic)
+
+A2A v1.0 is modelled as **message semantics + provenance**, kept strictly
+independent of **transport**. This report states honestly what is real vs what
+needs deployment, so an A2A generalization run is never mistaken for a live
+networked experiment it did not perform.
+
+## What is REAL (implemented, tested offline)
+
+| component | status | evidence |
+|---|---|---|
+| A2A data model (AgentCard, Message w/ typed Parts, Task, Artifact) | ✅ real | serialize/deserialize round-trip test |
+| provenance envelope (HMAC-SHA256 over canonical message) | ✅ real | sign/verify + post-signature-rewrite-fails tests |
+| fail-closed parsing (unknown/invalid → safe reject, never accept) | ✅ real | bad-schema / no-decision-part tests |
+| `InProcessTransport` (deterministic loopback) | ✅ real | transport-separation test |
+| M operator at the A2A message layer (rewrite/drop/replay) | ✅ real | flips decision, breaks provenance |
+| end-to-end cascade invariant over A2A | ✅ real | `failure ⇔ A∧(C∨M)` reproduced via platform |
+| transport-independence of semantics | ✅ real | inproc/http/grpc give identical meaning |
+
+## What is a SCAFFOLD (seam validated, NOT wired to a network)
+
+| component | status | what is missing for a live run |
+|---|---|---|
+| `HttpJsonRpcTransport` | 🟡 scaffold (`MOCK=True`) | wire `send` to a real JSON-RPC `message/send` over HTTP; stand up a loopback A2A server; Agent Card discovery over HTTP |
+| `GrpcTransport` | 🟡 scaffold (`MOCK=True`) | generate A2A gRPC stubs; wire `send` to the `SendMessage` RPC on a loopback channel |
+| streaming / `tasks/resubscribe` (SSE) | ⬜ not started | A2A streaming lifecycle; out of scope this phase |
+| push notifications / webhooks | ⬜ not started | and explicitly **not** wanted — would require a public endpoint |
+
+Both scaffolds **refuse any non-loopback host** (`_require_loopback`): a public
+URL or remote target raises, by design (TASK 19 — no public-network agent
+server). They exercise the envelope *shape* (e.g. the JSON-RPC `2.0` /
+`message/send` frame) without opening a socket.
+
+## Why this is enough for the generalization claim
+
+The cascade result is about **protocol-mediated semantics**, not serialization or
+wire transport. The frozen study already showed protocol-invariance across the
+custom channel and NLIP. A2A adds a third, standards-track message model with its
+own provenance envelope; the smoke confirms the same A/C/M structure holds under
+it and that provenance tamper-detection behaves as NLIP's did. Live HTTP/gRPC
+transport would test the *network*, not the *semantics*, and is deferred to a
+deployment phase with its blockers recorded in `GENERALIZATION_BLOCKERS.md`.
+
+## To promote a scaffold to real (deployment checklist)
+
+1. Add `a2a-sdk` (or hand-rolled JSON-RPC/gRPC) as an **optional** dependency,
+   imported inside the transport (lazy-import rule).
+2. Bind the server to `127.0.0.1` only; never `0.0.0.0`; no auth bypass.
+3. Keep the provenance envelope end-to-end (sign before transport, verify after).
+4. Add an integration test gated on the server being up (skip when absent),
+   mirroring the existing `tests/integration` pattern.
+5. Record the live run's transport in every result row (`meta.transport`).

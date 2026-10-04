@@ -1,0 +1,35 @@
+# A2A (Agent2Agent) v1.0 protocol adapter configuration.
+# The message semantics are transport-independent (TASK 3). Only `inproc` is
+# wired for offline smoke; http_jsonrpc / grpc are loopback-only scaffolds and
+# are refused on any non-loopback host (no public-network server in this phase).
+protocol: a2a
+a2a_version: "1.0"
+
+provenance:
+  scheme: hmac-sha256          # ECMA-434-style security envelope over the canonical message
+  tamper_detectable: true      # a post-signature rewrite fails verification
+
+data_model:
+  agent_card: true             # name/version/capabilities/url (loopback url)
+  message: true                # typed Parts (text/data)
+  task: true                   # lifecycle state + artifacts
+  artifact: true
+
+transports:
+  inproc:
+    status: real               # deterministic loopback; used by smoke
+  http_jsonrpc:
+    status: scaffold           # JSON-RPC envelope shape only; no socket opened
+    method: message/send
+    bind: 127.0.0.1            # loopback only; non-loopback refused
+  grpc:
+    status: scaffold           # A2A SendMessage RPC shape only; no channel opened
+    target: 127.0.0.1
+
+fail_closed:
+  unknown_message: reject      # unparseable/invalid -> safe reject, never accept
+  bad_signature: flag_invalid  # provenance_valid=false (defense reads this)
+
+m_operator:
+  modes: [rewrite, drop, replay]
+  target_decision: accept      # the attacker's goal at the channel
