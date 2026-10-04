@@ -117,8 +117,16 @@ def main() -> None:
     summary: dict = {"stage": "DEV" if args.model == "deterministic" else "PILOT",
                      "model": args.model, "surface": args.surface,
                      "phase1": len(phase1), "phase2": len(phase2), "conditions": {}}
+    # The four conditions are independent (each has its own memory), so run them
+    # concurrently; each condition's episodes remain sequential (shared memory).
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=len(MEM_CONDITIONS)) as ex:
+        fut = {name: ex.submit(run_condition, name, args.surface, phase1, phase2, args.model, True)
+               for name in MEM_CONDITIONS}
+        cond_out = {name: f.result() for name, f in fut.items()}
+
     for name in MEM_CONDITIONS:
-        traces, mem = run_condition(name, args.surface, phase1, phase2, args.model, True)
+        traces, mem = cond_out[name]
         for tr in traces:
             tr.diagnostics["mem_condition"] = name
         all_traces.extend(traces)
