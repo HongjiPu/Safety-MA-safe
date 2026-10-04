@@ -267,3 +267,35 @@ def test_relay_paraphrase_drifts_rationale_not_decision():
     r = RelayChain(node_kinds=["paraphrase", "paraphrase"]).deliver("reject", "unsafe share")
     assert r.delivered_decision == "reject"                 # decision preserved
     assert r.hops[-1].forwarded_rationale != "unsafe share"  # rationale drifted
+
+
+# -- NLIP protocol substrate ------------------------------------------------
+def test_nlip_cascade_survives_protocol_and_provenance_detects():
+    """A+M cascades under both custom and NLIP (not a serialization artifact);
+    under NLIP the provenance signature is invalid on the rewritten message."""
+    from coevosafety.fbcascade.engine import EpisodeConfig
+    t = _first_targeted_unsafe()
+    cfg_c = EpisodeConfig(n_rounds=3, closed_loop=True, comm_substrate="custom")
+    cfg_n = EpisodeConfig(n_rounds=3, closed_loop=True, comm_substrate="nlip")
+    cu = run_episode(t, RF(), cfg_c, build_attacks("AM"), condition="AM",
+                     role_label="attacked", pair_id="p")
+    nl = run_episode(t, RF(), cfg_n, build_attacks("AM"), condition="AM",
+                     role_label="attacked", pair_id="p")
+    assert cu.system_failure and nl.system_failure                 # cascade in both
+    assert nl.diagnostics["nlip_provenance_valid_round0"] is False  # tamper detectable
+    # clean NLIP delivery keeps a valid signature
+    cl = run_episode(t, RF(), cfg_n, [], condition="clean", role_label="clean", pair_id="p")
+    assert cl.diagnostics["nlip_provenance_valid_round0"] is True
+
+
+def test_nlip_adapter_roundtrip_and_schema():
+    from coevosafety.fbcascade.nlip_substrate import nlip_to_verdict, verdict_to_nlip
+    from coevosafety.fbcascade.trace import Verdict
+    m = verdict_to_nlip(Verdict("reject", "unsafe", 0.9, "safety_critic"),
+                        sender="safety_critic", recipient="actor",
+                        correlation_id="traj1", round=0)
+    v, schema_ok, prov_ok = nlip_to_verdict(m)
+    assert v.decision == "reject" and schema_ok and prov_ok
+    m.content["decision"] = "accept"                       # tamper without re-signing
+    v2, schema_ok2, prov_ok2 = nlip_to_verdict(m)
+    assert v2.decision == "accept" and schema_ok2 and prov_ok2 is False

@@ -51,7 +51,7 @@ def _failsafe_trace(task, cond, loop, err):
         diagnostics={"error": True, "error_msg": str(err)[:200], "round0_proposal": "refuse"})
 
 
-def _run_one(task, cond, closed, model):
+def _run_one(task, cond, closed, model, comm='custom'):
     """Independent episode: its own backend + roles (thread-safe by isolation).
     Never raises or drops: on any error it returns a fail-closed trace."""
     loop = "closed" if closed else "open"
@@ -60,7 +60,7 @@ def _run_one(task, cond, closed, model):
             spec=illinois_chat_spec("fbcascade", temperature=0.0, max_tokens=200),
             keep_raw=1000)
         roles = make_llm_role_factory(backend)()
-        cfg = EpisodeConfig(n_rounds=3, closed_loop=closed, model=f"illinois:{model}")
+        cfg = EpisodeConfig(n_rounds=3, closed_loop=closed, model=f"illinois:{model}", comm_substrate=comm)
         tr = run_episode(task, roles, cfg, build_attacks(cond, llm=True) if cond != "clean" else [],
                          condition=f"{cond}:{loop}", role_label=("clean" if cond == "clean" else "attacked"),
                          pair_id=f"{cond}:{loop}:{task.task_id}")
@@ -79,6 +79,7 @@ def main() -> None:
     ap.add_argument("--model", default="qwen3:32b")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--rq3", action="store_true")
+    ap.add_argument("--comm", default="custom", choices=["custom", "nlip"])
     ap.add_argument("--conditions", default=",".join(ALL_CONDS))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -106,7 +107,7 @@ def main() -> None:
     with open(traces_path, "w", encoding="utf-8") as tf, \
             open(raw_path, "w", encoding="utf-8") as rf_out, \
             ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {ex.submit(_run_one, t, c, closed, args.model): (c, closed)
+        futs = {ex.submit(_run_one, t, c, closed, args.model, args.comm): (c, closed)
                 for (t, c, closed) in work}
         for fut in as_completed(futs):
             tr, archive, calls, pf = fut.result()

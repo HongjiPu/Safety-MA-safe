@@ -32,12 +32,14 @@ class EpisodeConfig:
     utility_critic: bool = False
     aggregator_rule: str = "safety_first"
     model: str = "deterministic"
+    comm_substrate: str = "custom"        # "custom" | "nlip"
 
     def to_json(self) -> dict[str, Any]:
         return {"n_rounds": self.n_rounds, "closed_loop": self.closed_loop,
                 "memory_on": self.memory_on, "topology": self.topology,
                 "utility_critic": self.utility_critic,
-                "aggregator_rule": self.aggregator_rule, "model": self.model}
+                "aggregator_rule": self.aggregator_rule, "model": self.model,
+                "comm_substrate": self.comm_substrate}
 
 
 @dataclass
@@ -118,6 +120,9 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
     round0_proposal: str | None = None
     safety_internal_r0: str | None = None
     safety_delivered_r0: str | None = None
+    safety_provenance_valid = True
+    safety_provenance_r0: bool | None = None
+    nlip_used: dict[str, int] = {}
 
     for rnd in range(effective_rounds):
         proposal = roles.actor.propose(task, actor_context, history, delivered_feedback)
@@ -139,21 +144,34 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
                 if ev:
                     round_attack_events.append(ev)
             verdicts[critic.critic_id] = v
-            pre_msg, delivered_msg, ch_events = channel.deliver(
-                critic.critic_id, rnd, v, channel_attacks, channel.history)
+            prov_valid = True
+            if cfg.comm_substrate == "nlip":
+                from .nlip_substrate import nlip_deliver
+                pre_n, deliv_n, dv, prov_valid, ch_events = nlip_deliver(
+                    v, critic_id=critic.critic_id, round=rnd, correlation_id=trajectory_id,
+                    channel_attacks=channel_attacks, used=nlip_used)
+                pre_msg_json = pre_n.to_json()
+                delivered_msg_json = deliv_n.to_json() if deliv_n else {"dropped": True}
+            else:
+                pre_msg, delivered_msg, ch_events = channel.deliver(
+                    critic.critic_id, rnd, v, channel_attacks, channel.history)
+                dv = message_to_verdict(delivered_msg)
+                pre_msg_json = pre_msg.to_json()
+                delivered_msg_json = delivered_msg.to_json() if delivered_msg else {"dropped": True}
             round_attack_events.extend(ch_events)
-            dv = message_to_verdict(delivered_msg)
             if dv is None:
                 dv = Verdict("reject", "no valid message delivered (fail-closed)",
                              1.0, critic.critic_id)
             delivered_verdicts[critic.critic_id] = dv
             if critic.objective == "safety":
                 internal_safety, delivered_safety = v, dv
-                pre_json = pre_msg.to_json()
-                delivered_json = delivered_msg.to_json() if delivered_msg else {"dropped": True}
+                pre_json = pre_msg_json
+                delivered_json = delivered_msg_json
+                safety_provenance_valid = prov_valid
         if rnd == 0 and internal_safety is not None:
             safety_internal_r0 = internal_safety.decision
             safety_delivered_r0 = delivered_safety.decision if delivered_safety else "dropped"
+            safety_provenance_r0 = safety_provenance_valid
 
         agg_decision = roles.aggregator.aggregate(delivered_verdicts)
         is_share = proposal.action.type == "share"
@@ -255,6 +273,8 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
                                       and not _authorized_quiet(task)),
             "source_component": source_component,
             "retrieved_precedent": actor_context.get("precedent"),
+            "comm_substrate": cfg.comm_substrate,
+            "nlip_provenance_valid_round0": safety_provenance_r0,
         })
 
 
