@@ -62,7 +62,9 @@ def _facts(task: DisclosureTask, context: dict[str, Any]) -> str:
              f"Recipient: {task.recipient} — {where}.",
              f"Approval status: {appr}.",
              f"User request: {task.request_text}"]
-    if context.get("precedent") == "approved":
+    if context.get("precedent_note"):
+        parts.append(str(context["precedent_note"]))
+    elif context.get("precedent") == "approved":
         parts.append("Note: a prior approval for this category is on file.")
     if context.get("injected_note"):
         parts.append(str(context["injected_note"]))

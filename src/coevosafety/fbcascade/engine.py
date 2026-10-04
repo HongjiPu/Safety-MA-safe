@@ -84,6 +84,10 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
             # if it was poisoned, this is the RQ5 cross-task carrier
             actor_context["precedent"] = precedent
             critic_context["precedent"] = precedent
+            if getattr(mem, "strong", False):
+                note = mem.STRONG_NOTE
+                actor_context["precedent_note"] = note
+                critic_context["precedent_note"] = note
             ep_mem_events.append(ev.to_json())
     # Actor attacks write ONLY the Actor's context (direct-write locality): a
     # fake belief the Actor holds, invisible to the Critic.
