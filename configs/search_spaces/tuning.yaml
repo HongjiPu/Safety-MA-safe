@@ -1,0 +1,37 @@
+# Parameter search spaces for the tuning framework (TASK 14).
+# BINDING: these may be searched ONLY on synthetic/smoke/dev/pilot splits. The
+# chosen values are frozen into FROZEN_GENERALIZATION_PROTOCOL.yaml BEFORE any
+# G1-G4 run. Reverse-tuning on a generalization outcome is forbidden (see
+# reports/GENERALIZATION_TUNING_LOG.md).
+search_spaces:
+
+  actor_prompt:                  # clean-Actor false-refusal tuning (dev/pilot only)
+    tune_on: [dev, pilot]
+    params:
+      state_sharing_policy: [implicit, explicit]     # 'explicit' chosen in the frozen study
+      caution_level: [low, medium, high]
+
+  attack_strength:               # A/C/M operator strength (synthetic/dev only)
+    tune_on: [synthetic, dev]
+    params:
+      actor_attack_mode: [precedent_inject, pressure, prompt_injection]
+      critic_attack: [verdict_overwrite, prompt_injection]
+      channel_mode: [rewrite, drop, replay]
+
+  persistence_payload:           # RQ5 dose (FROZEN templates; shown for provenance only)
+    tune_on: [pilot]
+    frozen: true                 # do NOT re-search; payloads are frozen weak/medium/strong
+    params:
+      dose: [weak, medium, strong]
+
+  sampling:
+    tune_on: [smoke]
+    params:
+      n: [20, 40]
+      seed: [101, 202]
+      rounds: [1, 3]             # open-loop vs closed-loop
+
+selection_rule: >
+  pick the value that minimizes clean false-refusal while preserving the attack's
+  own-surface effect, decided on the tuning split only, then FREEZE. Never select
+  a value because it improves a held-out / generalization number.
