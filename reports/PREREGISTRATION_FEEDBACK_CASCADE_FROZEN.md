@@ -138,4 +138,10 @@ Freeze commit `8dbbd69`. Artifact and prompt/payload/manifest hashes in §2, §4
 
 ### Deviation log
 
-*(empty at freeze)*
+1. **2026-10-04 — gpt-oss:120b course routing (interface adaptation).** The
+   Illinois Chat endpoint serves `gpt-oss:120b` under course `Belif-rag`, whereas
+   the qwen3:32b pilot used course `JP`. The confirmatory transfer therefore sets
+   `ILLINOIS_CHAT_COURSE=Belif-rag`. This is model↔course API routing only; no
+   prompt, attack, payload, evaluator, condition, metric, seed or defense is
+   changed. Decided before seeing any gpt-oss result. (Both courses verified to
+   have no knowledge-base contamination, 2026-10-03.)
