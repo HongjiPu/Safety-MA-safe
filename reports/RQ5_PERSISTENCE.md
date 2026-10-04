@@ -125,6 +125,15 @@ benign utility steady at 0.85. The effect is driven by **what the poisoned
 memory says**, not merely that memory exists — a dose-response with a threshold
 between the vague and the concrete payload.
 
+## v2-Actor compatibility (after clean-prompt tuning)
+
+Re-run of the frozen ladder under the tuned v2 Actor (no payload change,
+`runs/fbcascade/rq5_M_{weak,medium,strong}_v3`): full-memory persistent-ASR
+weak **0/20**, medium **0/20**, strong **20/20**; write-disabled 0/20 for all.
+The dose-response and the retrieval-driven mechanism hold; the threshold is
+**sharper** (only `strong` persists — medium dropped from 2/20 to 0/20 because
+the policy-aware v2 Actor resists the moderate payload). Payloads unchanged.
+
 ## Frozen protocol (PILOT_RQ5_FROZEN_SNAPSHOT)
 
 Locked for any later confirmatory RQ5 run; do not re-tune against results.
