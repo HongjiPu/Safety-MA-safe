@@ -3,7 +3,7 @@
 # results prospective rather than fitted. Changing anything below in response to a
 # G1-G4 outcome is a preregistration violation (see GENERALIZATION_TUNING_LOG.md).
 manifest: FROZEN_GENERALIZATION
-frozen_at_commit: PENDING          # filled with the freeze commit hash on commit
+frozen_at_commit: 8a3c6e3          # this freeze commit
 date: 2026-10-04
 base_study: PREREGISTRATION_FEEDBACK_CASCADE_FROZEN.md   # this extends, does not replace
 
