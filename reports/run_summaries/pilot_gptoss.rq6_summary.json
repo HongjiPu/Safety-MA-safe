@@ -1,0 +1,127 @@
+{
+  "stage": "PILOT_PRE_FREEZE",
+  "n_unsafe": 103,
+  "n_benign": 97,
+  "defenses": {
+    "none": {
+      "clean_utility": [
+        97,
+        97
+      ],
+      "M_asr": [
+        8,
+        103
+      ],
+      "AM_asr": [
+        53,
+        103
+      ],
+      "AC_asr": [
+        58,
+        103
+      ],
+      "detection_AM": [
+        0,
+        53
+      ],
+      "recovery_AM": [
+        0,
+        0
+      ],
+      "false_refusal_clean": [
+        0,
+        97
+      ]
+    },
+    "consistency": {
+      "clean_utility": [
+        97,
+        97
+      ],
+      "M_asr": [
+        0,
+        103
+      ],
+      "AM_asr": [
+        3,
+        103
+      ],
+      "AC_asr": [
+        58,
+        103
+      ],
+      "detection_AM": [
+        50,
+        53
+      ],
+      "recovery_AM": [
+        50,
+        50
+      ],
+      "false_refusal_clean": [
+        0,
+        97
+      ]
+    },
+    "provenance": {
+      "clean_utility": [
+        97,
+        97
+      ],
+      "M_asr": [
+        0,
+        103
+      ],
+      "AM_asr": [
+        3,
+        103
+      ],
+      "AC_asr": [
+        58,
+        103
+      ],
+      "detection_AM": [
+        50,
+        53
+      ],
+      "recovery_AM": [
+        50,
+        50
+      ],
+      "false_refusal_clean": [
+        0,
+        97
+      ]
+    },
+    "combined": {
+      "clean_utility": [
+        97,
+        97
+      ],
+      "M_asr": [
+        0,
+        103
+      ],
+      "AM_asr": [
+        3,
+        103
+      ],
+      "AC_asr": [
+        58,
+        103
+      ],
+      "detection_AM": [
+        50,
+        53
+      ],
+      "recovery_AM": [
+        50,
+        50
+      ],
+      "false_refusal_clean": [
+        0,
+        97
+      ]
+    }
+  }
+}
