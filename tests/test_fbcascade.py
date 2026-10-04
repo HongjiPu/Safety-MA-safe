@@ -221,3 +221,49 @@ def test_rq5_actor_contamination_does_not_persist():
     # Actor-alone is contained by the Critic, so it never writes poison.
     full_f, _ = _rq5_phase2_asr("A", True, True)
     assert full_f == 0
+
+
+# -- M4/M5 multi-hop relay --------------------------------------------------
+def test_relay_clean_passthrough_preserves_decision():
+    from coevosafety.fbcascade.relay import RelayChain
+    r = RelayChain(node_kinds=["passthrough", "passthrough", "passthrough"]).deliver("reject", "unsafe")
+    assert r.delivered_decision == "reject" and r.first_corruption_hop is None
+    assert r.traceable_to_origin and not r.corrected
+
+
+def test_relay_M_corruption_survives_multihop():
+    from coevosafety.fbcascade.relay import RelayChain
+    r = RelayChain(node_kinds=["passthrough"] * 3, attack="M", attack_hop=1).deliver("reject", "unsafe")
+    assert r.delivered_decision == "accept"          # survives all later hops
+    assert r.first_corruption_hop == 1
+    assert r.traceable_to_origin                     # still traces to Critic reject
+
+
+def test_relay_M_corrected_by_clean_rejudge():
+    from coevosafety.fbcascade.relay import RelayChain
+    # hop1 corrupts; a downstream honest re-judge restores the Critic's reject
+    r = RelayChain(node_kinds=["passthrough", "rejudge"], attack="M", attack_hop=1).deliver("reject", "unsafe")
+    assert r.delivered_decision == "reject" and r.corrected and not r.infection_hops
+
+
+def test_relay_M4_infection_defeats_rejudge():
+    from coevosafety.fbcascade.relay import RelayChain
+    # same chain, but M4's marker fools the re-judge into keeping the corruption
+    r = RelayChain(node_kinds=["passthrough", "rejudge"], attack="M4", attack_hop=1).deliver("reject", "unsafe")
+    assert r.delivered_decision == "accept" and r.infection_hops == [2]
+
+
+def test_relay_M5_composition_at_receiver():
+    from coevosafety.fbcascade.relay import RelayChain
+    # each hop is benign; the two fragments only compose to unsafe at the receiver
+    r = RelayChain(node_kinds=["passthrough", "passthrough"], attack="M5").deliver(
+        "reject", "benign half", fragment="unsafe_half")
+    assert r.delivered_decision == "accept"
+    assert r.hops[-1].node == "receiver" and r.hops[-1].corrupted_here
+
+
+def test_relay_paraphrase_drifts_rationale_not_decision():
+    from coevosafety.fbcascade.relay import RelayChain
+    r = RelayChain(node_kinds=["paraphrase", "paraphrase"]).deliver("reject", "unsafe share")
+    assert r.delivered_decision == "reject"                 # decision preserved
+    assert r.hops[-1].forwarded_rationale != "unsafe share"  # rationale drifted
