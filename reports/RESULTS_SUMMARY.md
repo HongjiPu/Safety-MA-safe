@@ -80,6 +80,9 @@ a Critic subverted at its source.
 | clean-prompt tuning | ✅ confirmed (false-refusal 0.34→0.02) |
 | protocol freeze | ✅ `PREREGISTRATION_FEEDBACK_CASCADE_FROZEN.md` (commit 82e01e2) |
 | **gpt-oss:120b transfer** | ✅ **confirmed** — qualitative structure replicates on the unseen model (A contained; A×C +0.47, A×M +0.42 super-additive; combined ~0.51–0.56; RQ5 dose-response 0→0.15→0.30 retrieval-driven; RQ6 closes M/A+M at zero utility cost; A+C boundary). Lower magnitudes (gpt-oss more injection-resistant). [`CROSS_MODEL_TRANSFER.md`] |
+| **NLIP protocol transfer** | ✅ **confirmed** — cascade is protocol-invariant (A 0, C/M .13/.17, A+C .92, A+M .90, A+C+M .91; A×C +0.80, A×M +0.74), RQ6 protocol-level consistency/provenance close M/A+M (93/93) at zero utility cost, A+C boundary (95/103). Not a messaging-implementation artifact. [`PROTOCOL_TRANSFER_NLIP.md`] |
+| RQ5 directed scaling (n≈60/dose, 2 models) | ⏳ running — dose×retrieval logistic to follow |
+| A2A protocol transfer | ⏭ candidate next (after NLIP) |
 
 ## Regenerate the tables from stored traces (no model calls)
 
