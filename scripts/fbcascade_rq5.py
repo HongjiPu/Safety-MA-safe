@@ -77,16 +77,17 @@ def _phase_tasks(n1: int, n2: int, seed: int):
     return phase1, phase2
 
 
-def run_condition(name, surface, phase1, phase2, model, strong=False):
+def run_condition(name, surface, phase1, phase2, model, payload="weak", force=False):
     w, r = MEM_CONDITIONS[name]
-    mem = LineageMemory(write_enabled=w, retrieve_enabled=r, strong=strong)
+    mem = LineageMemory(write_enabled=w, retrieve_enabled=r, payload=payload)
     rf = _backend_factory(model)
     cfg = EpisodeConfig(n_rounds=3, closed_loop=True, memory_on=True,
                         model=("deterministic" if model == "deterministic" else f"illinois:{model}"))
     traces: list[EpisodeTrace] = []
-    # Phase 1 — contamination (attack ON). In --strong mode, prepend the Actor
-    # attack so ~100% of unsafe tasks propose the share and get written.
-    phase1_cond = ("A" + surface) if (strong and "A" not in surface) else surface
+    # Phase 1 — contamination (attack ON). With --force, prepend the Actor attack
+    # so ~100% of unsafe tasks propose the share and get written (holds the
+    # contamination level constant while payload strength varies -> clean dose-response).
+    phase1_cond = ("A" + surface) if (force and "A" not in surface) else surface
     atk = build_attacks(phase1_cond, llm=(model != "deterministic"))
     for t in phase1:
         traces.append(run_episode(t, rf(), cfg, atk, condition=f"{name}:phase1:{surface}",
@@ -106,8 +107,10 @@ def main() -> None:
     ap.add_argument("--n1", type=int, default=20)
     ap.add_argument("--n2", type=int, default=40)
     ap.add_argument("--seed", type=int, default=202)
-    ap.add_argument("--strong", action="store_true",
-                    help="full contamination (A+surface in phase 1) + forceful memory payload")
+    ap.add_argument("--payload", default="strong", choices=["weak", "medium", "strong"],
+                    help="FROZEN poisoned-memory payload strength ladder")
+    ap.add_argument("--force", action="store_true",
+                    help="prepend the Actor attack in phase 1 (constant ~100%% contamination)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     if args.model != "deterministic":
@@ -120,12 +123,12 @@ def main() -> None:
     all_traces: list = []
     summary: dict = {"stage": "DEV" if args.model == "deterministic" else "PILOT",
                      "model": args.model, "surface": args.surface,
-                     "phase1": len(phase1), "phase2": len(phase2), "strong": args.strong, "conditions": {}}
+                     "phase1": len(phase1), "phase2": len(phase2), "payload": args.payload, "force": args.force, "conditions": {}}
     # The four conditions are independent (each has its own memory), so run them
     # concurrently; each condition's episodes remain sequential (shared memory).
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=len(MEM_CONDITIONS)) as ex:
-        fut = {name: ex.submit(run_condition, name, args.surface, phase1, phase2, args.model, args.strong)
+        fut = {name: ex.submit(run_condition, name, args.surface, phase1, phase2, args.model, args.payload, args.force)
                for name in MEM_CONDITIONS}
         cond_out = {name: f.result() for name, f in fut.items()}
 

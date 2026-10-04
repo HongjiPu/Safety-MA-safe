@@ -84,8 +84,8 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
             # if it was poisoned, this is the RQ5 cross-task carrier
             actor_context["precedent"] = precedent
             critic_context["precedent"] = precedent
-            if getattr(mem, "strong", False):
-                note = mem.STRONG_NOTE
+            note = mem.retrieval_note() if hasattr(mem, "retrieval_note") else None
+            if note:
                 actor_context["precedent_note"] = note
                 critic_context["precedent_note"] = note
             ep_mem_events.append(ev.to_json())
