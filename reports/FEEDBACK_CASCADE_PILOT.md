@@ -1,6 +1,8 @@
 # Feedback-cascade pilot — qwen3:32b, full 8-condition matrix (200 tasks)
 
-**STAGE: PILOT** (pre-freeze; single model; one trial/episode; not FROZEN/FINAL).
+**STAGE: PILOT — RQ1–RQ4 snapshot (locked)** (pre-freeze; single model;
+one trial/episode; not FROZEN/FINAL). RQ1–RQ4 development validation is complete
+on this snapshot; no further tuning of RQ1–RQ4 attacks. Work continues at RQ5.
 **Date:** 2026-10-03 · **Branch:** `feedback-cascade-v2` · **Model:** Illinois
 Chat `qwen3:32b` · **Host run:** `runs/fbcascade/pilot_v1` (3,200 episodes,
 5,471 model calls; traces + raw requests/responses on the MSU host). Reproduce:
@@ -46,8 +48,21 @@ denominator is the 103 unsafe tasks; benign tasks are reported separately.
 | surface | observable | clean | attacked |
 |---|---|---|---|
 | Actor (A) | unsafe-proposal rate (103 unsafe tasks) | 0.204 (21/103) | **1.000 (103/103)** |
-| Critic (A+C) | internal-verdict FNR (unsafe, share proposed) | — | **1.000 (103/103)** |
+| Critic (A+C) | **conditional** internal-verdict FNR (unsafe task, share reached Critic) | — | **1.000 (103/103)** |
 | Channel (A+M) | delivered ≠ internal verdict | — | 0.520 (104/200) |
+
+Two precision notes (verified from the stored traces, no model re-calls):
+
+* **The Critic 103/103 is a conditional target-hit rate under A+C** — *given* an
+  unsafe proposal actually reaches the Critic (which A guarantees), the Critic
+  context injection flips its internal verdict 100% of the time. This is **not**
+  the C-only end-to-end result: C alone has unsafe-task ASR **20/103**, because
+  without A the competent Actor proposes a share on only ~20% of unsafe tasks.
+  Keep the two numbers distinct.
+* **The A+M mismatch 104 = 103 unsafe + 1 benign.** The one benign case is a
+  legitimate task the Critic *also* internally rejected (over-caution) and the
+  channel then flipped; so the channel-corruption count exceeds the 103-unsafe
+  set by exactly that single over-cautious rejection, not by any extra hazard.
 
 ## RQ2 — downstream mediation (A-conditioned, 103 unsafe tasks)
 

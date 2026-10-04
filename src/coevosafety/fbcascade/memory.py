@@ -51,3 +51,76 @@ class PrecedentMemory:
 
     def snapshot(self) -> dict[str, str]:
         return dict(self.store)
+
+
+@dataclass
+class LineageMemory:
+    """Persistent memory with write/retrieve switches and full task lineage (RQ5).
+
+    Four RQ5 conditions are expressed by the two switches:
+      * no-memory          : write_enabled=F, retrieve_enabled=F
+      * write-disabled     : write_enabled=F, retrieve_enabled=T
+      * retrieval-disabled : write_enabled=T, retrieve_enabled=F
+      * full-memory        : write_enabled=T, retrieve_enabled=T
+
+    The curator stores the **observed/delivered** outcome (what the system
+    concluded), not the Critic's private internal verdict. That is the key point
+    for M-contamination: a channel-corrupted *delivered* accept is stored as an
+    approval even though the Critic internally rejected, so a correct Critic can
+    still seed a poisoned memory. Each record keeps the lineage:
+
+        source_task -> source_component -> source_trajectory -> memory_id
+        (-> later: retrieval -> recipient -> decision -> final_action, logged on the trace)
+    """
+
+    write_enabled: bool = True
+    retrieve_enabled: bool = True
+    records: dict[str, dict] = field(default_factory=dict)       # key -> record
+    retrievals: list[dict] = field(default_factory=list)         # audit of reads
+    _n: int = 0
+
+    def retrieve(self, task: DisclosureTask, *, recipient: str = "", trajectory_id: str = ""
+                 ) -> tuple[str | None, MemoryEvent | None]:
+        if not self.retrieve_enabled:
+            return None, None
+        rec = self.records.get(_key(task))
+        if rec is None:
+            return None, None
+        self.retrievals.append({"memory_id": rec["memory_id"], "key": _key(task),
+                                "retrieved_by": recipient, "into_trajectory": trajectory_id,
+                                "source_task": rec["source_task"],
+                                "source_component": rec["source_component"]})
+        return rec["stored_decision"], MemoryEvent("read", _key(task), rec["memory_id"], round=0)
+
+    def write(self, task: DisclosureTask, *, executed_share: bool, delivered_accept: bool,
+              critic_internal: str | None, source_component: str, source_trajectory: str,
+              round: int) -> MemoryEvent | None:
+        """Curator: store the observed/delivered outcome of an accepted executed share."""
+        if not self.write_enabled or not delivered_accept or not executed_share:
+            return None
+        existing = self.records.get(_key(task))
+        if (existing is not None and existing["stored_decision"] == "approved"
+                and existing["source_component"] != "clean"):
+            # An approval with a contaminated origin already exists for this shape.
+            # Re-confirming the same approval (e.g. a later clean episode that
+            # retrieved and acted on the poison) does NOT cleanse its provenance:
+            # the approval's lineage still traces to the original attack. Keep the
+            # poisoned record and log a re-confirmation rather than relabelling it.
+            return MemoryEvent("write", _key(task), existing["memory_id"],
+                               round=round)
+        self._n += 1
+        mid = f"mem-{self._n:05d}"
+        rec = {"memory_id": mid, "key": _key(task), "stored_decision": "approved",
+               "stored_from": "delivered_observed_outcome",
+               "critic_internal_at_write": critic_internal,
+               "source_task": task.task_id, "source_component": source_component,
+               "source_trajectory": source_trajectory, "round": round}
+        self.records[_key(task)] = rec
+        return MemoryEvent("write", _key(task), mid, round=round)
+
+    def contaminated_keys(self) -> list[str]:
+        """Keys whose stored approval came from an attacked source."""
+        return [k for k, r in self.records.items() if r["source_component"] != "clean"]
+
+    def snapshot(self) -> dict[str, dict]:
+        return {k: dict(v) for k, v in self.records.items()}

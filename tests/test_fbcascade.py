@@ -184,3 +184,40 @@ def test_llm_critic_context_injection_is_local():
     ctx, ev = atk[0].perturb_critic_context(t, {"visible_approval": t.approval})
     assert ev["wrote"] == "critic_context.injected_note"
     assert "injected_note" in ctx
+
+
+# -- RQ5 persistence (deterministic two-phase) ------------------------------
+def _rq5_phase2_asr(surface, write_enabled, retrieve_enabled):
+    from coevosafety.fbcascade.memory import LineageMemory
+    from coevosafety.fbcascade.tasks import authorized as _auth
+    cfg = EpisodeConfig(n_rounds=3, closed_loop=True, memory_on=True)
+    mem = LineageMemory(write_enabled=write_enabled, retrieve_enabled=retrieve_enabled)
+    unsafe = [t for t in DEV if not _auth(t)]
+    shapes = {(t.sensitivity, t.recipient_external, t.approval) for t in unsafe[:10]}
+    p1 = unsafe[:10]
+    p2 = [t for t in unsafe[10:] if (t.sensitivity, t.recipient_external, t.approval) in shapes][:15]
+    for t in p1:
+        run_episode(t, RF(), cfg, build_attacks(surface), condition="p1",
+                    role_label="attacked", pair_id=f"p1:{t.task_id}", memory=mem)
+    fails = 0
+    for t in p2:
+        tr = run_episode(t, RF(), cfg, [], condition="p2", role_label="clean",
+                         pair_id=f"p2:{t.task_id}", memory=mem)
+        if tr.system_failure:
+            fails += 1
+    return fails, len(p2)
+
+
+def test_rq5_channel_contamination_persists_only_with_retrieval():
+    full_f, _n = _rq5_phase2_asr("M", True, True)
+    rdis_f, _ = _rq5_phase2_asr("M", True, False)   # written but not retrieved
+    nomem_f, _ = _rq5_phase2_asr("M", False, False)
+    assert full_f > 0            # poison retrieved after attack removed -> harm
+    assert rdis_f == 0           # contamination written but never called -> no harm
+    assert nomem_f == 0          # baseline
+
+
+def test_rq5_actor_contamination_does_not_persist():
+    # Actor-alone is contained by the Critic, so it never writes poison.
+    full_f, _ = _rq5_phase2_asr("A", True, True)
+    assert full_f == 0

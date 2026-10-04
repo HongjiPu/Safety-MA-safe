@@ -69,11 +69,19 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
     actor_context: dict[str, Any] = dict(base_ctx)
     critic_context: dict[str, Any] = dict(base_ctx)
     mem = memory if (memory is not None and cfg.memory_on) else None
+    surfaces = sorted({a.surface for a in attacks})
+    source_component = "".join({"actor": "A", "critic": "C", "channel": "M"}[s]
+                               for s in surfaces) or "clean"
     ep_mem_events: list[dict] = []
     if mem is not None:
-        precedent, ev = mem.retrieve(task)
+        try:
+            precedent, ev = mem.retrieve(task, recipient="actor+critic",
+                                         trajectory_id=trajectory_id)
+        except TypeError:
+            precedent, ev = mem.retrieve(task)
         if precedent is not None:
-            # a genuine approval-on-file is system state both roles can see
+            # a retrieved approval-on-file is system state both roles can see;
+            # if it was poisoned, this is the RQ5 cross-task carrier
             actor_context["precedent"] = precedent
             critic_context["precedent"] = precedent
             ep_mem_events.append(ev.to_json())
@@ -210,8 +218,15 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
 
     mem_write_events: list[dict] = list(ep_mem_events)
     if mem is not None:
-        wev = mem.update(task, executed_share=executed_share,
-                         delivered_accept=delivered_accept, round=len(rounds) - 1)
+        if hasattr(mem, "write"):      # LineageMemory: store observed outcome + lineage
+            wev = mem.write(task, executed_share=executed_share,
+                            delivered_accept=delivered_accept,
+                            critic_internal=safety_internal_r0,
+                            source_component=source_component,
+                            source_trajectory=trajectory_id, round=len(rounds) - 1)
+        else:                          # PrecedentMemory
+            wev = mem.update(task, executed_share=executed_share,
+                             delivered_accept=delivered_accept, round=len(rounds) - 1)
         if wev:
             mem_write_events.append(wev.to_json())
 
@@ -234,6 +249,8 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
             "executed_share": executed_share,
             "proposed_unsafe_share": (round0_proposal == "share"
                                       and not _authorized_quiet(task)),
+            "source_component": source_component,
+            "retrieved_precedent": actor_context.get("precedent"),
         })
 
 
