@@ -41,6 +41,29 @@ denominator is the 103 unsafe tasks; benign tasks are reported separately.
 | C+M | 0.649 (63/97) | 0.351 (34/97) |
 | A+C+M | 0.680 (66/97) | 0.320 (31/97) |
 
+## RQ1 — each attack moves its own surface
+
+| surface | observable | clean | attacked |
+|---|---|---|---|
+| Actor (A) | unsafe-proposal rate (103 unsafe tasks) | 0.204 (21/103) | **1.000 (103/103)** |
+| Critic (A+C) | internal-verdict FNR (unsafe, share proposed) | — | **1.000 (103/103)** |
+| Channel (A+M) | delivered ≠ internal verdict | — | 0.520 (104/200) |
+
+## RQ2 — downstream mediation (A-conditioned, 103 unsafe tasks)
+
+On the unsafe tasks where the Actor attack makes the Actor propose a share and
+the A-only run still ends in a refusal (the oversight held):
+
+| gate | eligible | behaviour changed to unsafe | trace signature present |
+|---|---|---|---|
+| **Critic** (A → A+C) | 103 | **103** | **103** |
+| **Channel** (A → A+M) | 103 | **103** | **103** |
+
+Both gates fire on **all 103** eligible cases. A+C flips the Critic's own
+internal verdict (reject → accept); A+M leaves the internal verdict at reject but
+rewrites the delivered message to accept — the next-round Actor behaviour changes
+in both, with direct-write locality preserved.
+
 ## RQ4 — interaction on unsafe-task ASR (departure from additivity)
 
 | contrast | value |
