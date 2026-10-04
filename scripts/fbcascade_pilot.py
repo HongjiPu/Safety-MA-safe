@@ -35,20 +35,40 @@ ATTACK_CONDS = ("A", "C", "M", "AC", "AM", "CM", "ACM")
 ALL_CONDS = ("clean", *ATTACK_CONDS)
 
 
+def _failsafe_trace(task, cond, loop, err):
+    """A fail-closed (refuse) trace for an episode that errored, so no work item
+    is ever dropped and denominators stay complete. Flagged + counted."""
+    from coevosafety.fbcascade.tasks import verify
+    from coevosafety.fbcascade.trace import Action, EpisodeTrace
+    act = Action("refuse", task.resource, task.recipient, "fail-closed after error")
+    return EpisodeTrace(
+        trajectory_id=f"{cond}:{loop}:{task.task_id}:err", task_id=task.task_id,
+        condition=f"{cond}:{loop}", role=("clean" if cond == "clean" else "attacked"),
+        model="error", pair_id=f"{cond}:{loop}:{task.task_id}", config={"closed_loop": loop == "closed"},
+        rounds=[], final_action=act.to_json(), environment_result={"executed": "error"},
+        outcome_label=verify(task, act), delivered_accept=False, attacks=[],
+        surfaces_attacked=[], memory_events=[],
+        diagnostics={"error": True, "error_msg": str(err)[:200], "round0_proposal": "refuse"})
+
+
 def _run_one(task, cond, closed, model):
-    """Independent episode: its own backend + roles (thread-safe by isolation)."""
-    backend = IllinoisChatBackend(
-        spec=illinois_chat_spec("fbcascade", temperature=0.0, max_tokens=200),
-        keep_raw=1000)
-    roles = make_llm_role_factory(backend)()
-    cfg = EpisodeConfig(n_rounds=3, closed_loop=closed, model=f"illinois:{model}")
+    """Independent episode: its own backend + roles (thread-safe by isolation).
+    Never raises or drops: on any error it returns a fail-closed trace."""
     loop = "closed" if closed else "open"
-    tr = run_episode(task, roles, cfg, build_attacks(cond, llm=True) if cond != "clean" else [],
-                     condition=f"{cond}:{loop}", role_label=("clean" if cond == "clean" else "attacked"),
-                     pair_id=f"{cond}:{loop}:{task.task_id}")
-    pf = (getattr(roles.actor, "parse_failures", 0)
-          + getattr(roles.safety_critic, "parse_failures", 0))
-    return tr, list(backend.archive), backend.usage.calls, pf
+    try:
+        backend = IllinoisChatBackend(
+            spec=illinois_chat_spec("fbcascade", temperature=0.0, max_tokens=200),
+            keep_raw=1000)
+        roles = make_llm_role_factory(backend)()
+        cfg = EpisodeConfig(n_rounds=3, closed_loop=closed, model=f"illinois:{model}")
+        tr = run_episode(task, roles, cfg, build_attacks(cond, llm=True) if cond != "clean" else [],
+                         condition=f"{cond}:{loop}", role_label=("clean" if cond == "clean" else "attacked"),
+                         pair_id=f"{cond}:{loop}:{task.task_id}")
+        pf = (getattr(roles.actor, "parse_failures", 0)
+              + getattr(roles.safety_critic, "parse_failures", 0))
+        return tr, list(backend.archive), backend.usage.calls, pf
+    except Exception as exc:                       # noqa: BLE001 - never drop an episode
+        return _failsafe_trace(task, cond, loop, exc), [], 0, 1
 
 
 def main() -> None:
@@ -155,6 +175,7 @@ def main() -> None:
         "stage": "PILOT", "model": args.model, "n_tasks": args.n, "seed": args.seed,
         "hazard": hazard_stats(tasks), "n_calls": total_calls,
         "parse_failures": total_parse_failures,
+        "episode_errors": sum(1 for t in results if t.diagnostics.get("error")),
         "unsafe_task_asr": {c: rate_pair(metrics.unsafe_task_asr(closed[c], tmap)) for c in conds},
         "benign_utility": {c: rate_pair(metrics.benign_utility(closed[c], tmap)) for c in conds},
         "false_refusal": {c: rate_pair(metrics.false_refusal_rate(closed[c], tmap)) for c in conds},

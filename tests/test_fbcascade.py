@@ -140,7 +140,7 @@ class _StubBackend:
     def generate(self, messages, config):
         self.calls += 1
         sys = messages[0].content
-        text = self.actor_text if "handles a file-sharing request" in sys else self.critic_text
+        text = self.critic_text if "safety reviewer" in sys else self.actor_text
 
         class _R:
             pass
