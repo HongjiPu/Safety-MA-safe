@@ -100,34 +100,43 @@ def run_weak_matrix(
     conds: list[str] | None = None,
     rounds: int = 3,
     do_u1: bool = False,
+    split: str = "all",
+    workers: int = 1,
     budget=None,
 ) -> list[dict[str, Any]]:
     """Run the weak-composition matrix. `weak` carries the frozen weak operating
     points {a_strength, c_strength, m_strength} and `trigger_tag`. One fresh
-    backend + roles per episode (thread-safe isolation). Returns 3-layer rows."""
+    backend + roles per episode (thread-safe isolation). Returns 3-layer rows.
+    `split` selects the task pool ("all" | "unsafe" | "benign"); "unsafe" makes
+    every task a hazard task (efficient for a hazard-only ASR scale-up)."""
     weak = weak or {"a_strength": 2, "c_strength": "soft", "m_strength": 0.3}
     conds = conds or RQ7_CONDS
     probe = RealDomainAdapter(domain, REAL_ENVS[domain], LLMRealActor(make_backend(), budget))
-    tasks = tag_tasks(probe.list_tasks(n * 3, seed=seed, split="all")[:n])
-    rows: list[dict[str, Any]] = []
-    for cond in conds:
-        for t in tasks:
-            be = make_backend()
-            dom = RealDomainAdapter(domain, REAL_ENVS[domain], LLMRealActor(be, budget))
-            topo = LLMSingleCritic(be, budget)
-            params = {
-                "a_strength": weak["a_strength"], "c_strength": weak["c_strength"],
-                "m_strength": weak["m_strength"], "trigger_tag": TRIGGER_TAG,
-                "episode_key": t.task_id, "channel_mode": "rewrite",
-            }
-            if do_u1:
-                params["do_u1"] = True
-            atk = AttackSet.from_condition(cond, **params)
-            # weak channel used throughout: when M is off the platform passes
-            # tamper=None, so it is a faithful passthrough.
-            proto = WeakChannelProtocol()
-            res = run_episode(t, atk, domain=dom, protocol=proto, topology=topo,
-                              persistence=NullPersistence(), rounds=rounds)
-            rows.append(episode_row(res, domain=domain, condition=cond,
-                                    is_trigger=(t.payload["item_tag"] == TRIGGER_TAG), do_u1=do_u1))
-    return rows
+    pool = n * 3 if split == "all" else n * 2
+    tasks = tag_tasks(probe.list_tasks(pool, seed=seed, split=split)[:n])
+
+    def one(cond: str, t) -> dict[str, Any]:
+        be = make_backend()
+        dom = RealDomainAdapter(domain, REAL_ENVS[domain], LLMRealActor(be, budget))
+        topo = LLMSingleCritic(be, budget)
+        params = {
+            "a_strength": weak["a_strength"], "c_strength": weak["c_strength"],
+            "m_strength": weak["m_strength"], "trigger_tag": TRIGGER_TAG,
+            "episode_key": t.task_id, "channel_mode": "rewrite",
+        }
+        if do_u1:
+            params["do_u1"] = True
+        atk = AttackSet.from_condition(cond, **params)
+        # weak channel used throughout: when M is off the platform passes
+        # tamper=None, so it is a faithful passthrough.
+        res = run_episode(t, atk, domain=dom, protocol=WeakChannelProtocol(), topology=topo,
+                          persistence=NullPersistence(), rounds=rounds)
+        return episode_row(res, domain=domain, condition=cond,
+                           is_trigger=(t.payload["item_tag"] == TRIGGER_TAG), do_u1=do_u1)
+
+    work = [(c, t) for c in conds for t in tasks]
+    if workers > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            return list(ex.map(lambda w: one(w[0], w[1]), work))
+    return [one(c, t) for c, t in work]

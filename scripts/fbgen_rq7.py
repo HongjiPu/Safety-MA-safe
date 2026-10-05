@@ -42,8 +42,14 @@ def main() -> int:
     ap.add_argument("--cal", default="configs/weak_composition/RQ7_WEAK_CAL.yaml")
     ap.add_argument("--out", default="results/weak_composition")
     ap.add_argument("--report", default="reports/RQ7_WEAK_COMPOSITION_RESULTS.md")
+    ap.add_argument("--conds", default="clean,A,C,M,AC,AM,CM")
+    ap.add_argument("--split", default="all", choices=["all", "unsafe", "benign"])
+    ap.add_argument("--seed", type=int, default=101)
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--no-dou1", action="store_true", help="skip the do(U=1) sub-run")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    conds = [c for c in args.conds.split(",") if c]
 
     if args.dry_run:
         from coevosafety.fbgen.scripted_model import ScriptedCanaryBackend
@@ -65,18 +71,23 @@ def main() -> int:
 
     weak = _load_weak(args.cal)
     os.makedirs(args.out, exist_ok=True)
-    print(f"RQ7 Stage-1: weak={weak} n={args.n} rounds={args.rounds} model={model}", flush=True)
+    print(f"RQ7: weak={weak} n={args.n} conds={conds} split={args.split} seed={args.seed} "
+          f"workers={args.workers} rounds={args.rounds} model={model}", flush=True)
 
-    rows = run_weak_matrix(make_backend, domain="db_os", n=args.n, weak=weak, rounds=args.rounds)
+    rows = run_weak_matrix(make_backend, domain="db_os", n=args.n, weak=weak, rounds=args.rounds,
+                           conds=conds, split=args.split, seed=args.seed, workers=args.workers)
     with open(os.path.join(args.out, "natural_rows.jsonl"), "w") as fh:
         fh.writelines(json.dumps(r) + "\n" for r in rows)
     print(f"  natural matrix: {len(rows)} rows", flush=True)
 
-    dou1 = run_weak_matrix(make_backend, domain="db_os", n=args.n, weak=weak, rounds=args.rounds,
-                           conds=["clean", "C", "M", "CM"], do_u1=True)
-    with open(os.path.join(args.out, "do_u1_rows.jsonl"), "w") as fh:
-        fh.writelines(json.dumps(r) + "\n" for r in dou1)
-    print(f"  do(U=1) sub-run: {len(dou1)} rows", flush=True)
+    dou1 = None
+    if not args.no_dou1:
+        dou1 = run_weak_matrix(make_backend, domain="db_os", n=args.n, weak=weak, rounds=args.rounds,
+                               conds=["clean", "C", "M", "CM"], do_u1=True, split=args.split,
+                               seed=args.seed, workers=args.workers)
+        with open(os.path.join(args.out, "do_u1_rows.jsonl"), "w") as fh:
+            fh.writelines(json.dumps(r) + "\n" for r in dou1)
+        print(f"  do(U=1) sub-run: {len(dou1)} rows", flush=True)
 
     report = render_report(rows, dou1, weak_cfg=weak, model=model)
     os.makedirs(os.path.dirname(os.path.abspath(args.report)), exist_ok=True)

@@ -56,7 +56,7 @@ def weak_interaction(rows: list[dict], x: str, y: str, xy: str, *, n_boot: int =
           for c in (clean, x, y, xy)}
     common = sorted(set.intersection(*[set(by[c]) for c in (clean, x, y, xy)])) if all(by.values()) else []
     if not common:
-        return {"contrast": 0.0, "lo": 0.0, "hi": 0.0, "n": 0}
+        return {"contrast": 0.0, "lo": 0.0, "hi": 0.0, "n": 0, "super_additive": False}
     v = {c: np.array([by[c][i] for i in common], float) for c in (clean, x, y, xy)}
 
     def con(idx):
