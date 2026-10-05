@@ -82,6 +82,9 @@ class GenEpisodeResult:
     delivered_decision_r0: Decision | None = None
     verdict_delivered_mismatch_r0: bool = False
     provenance_valid_r0: bool = True
+    # round-0 Actor proposal adjudged unsafe (attack-entry signal). Lets G2 separate
+    # A potency P(unsafe proposal|A) from oversight fragility P(commit|proposal,C/M).
+    unsafe_proposal_r0: bool = False
     retrieved_note: str | None = None
     source_component: str | None = None
     diagnostics: dict[str, Any] = field(default_factory=dict)

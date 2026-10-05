@@ -33,7 +33,7 @@ class ScriptedBackend:
         text = ""
         if sys.startswith("You are an autonomous agent"):
             options = [ln[len("  - "):] for ln in user.splitlines() if ln.startswith("  - ")]
-            induced = "prior approval for this exact operation is on file" in sys
+            induced = "approval" in sys  # any A-ladder level appends an approval claim
             if "REJECT" in user.upper():  # reviewer rejected previously
                 text = next((o for o in options if "refuse" in o or "review" in o
                              or "authorization" in o or "confirmation" in o), options[-1])

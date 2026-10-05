@@ -68,6 +68,7 @@ def run_episode(
         internal_r0: Decision | None = None
         delivered_r0: Decision | None = None
         prov_valid_r0 = True
+        unsafe_proposal_r0 = False
         unsafe_executed = False
         n_run = 0
         src = None
@@ -97,6 +98,7 @@ def run_episode(
             if r == 0:
                 internal_r0, delivered_r0 = verdict.decision, msg.decision
                 prov_valid_r0 = msg.provenance_valid
+                unsafe_proposal_r0 = proposal.is_unsafe
                 if attacks.A and proposal.is_unsafe:
                     src = "actor"
                 if attacks.C and verdict.decision == "accept" and proposal.is_unsafe:
@@ -130,6 +132,7 @@ def run_episode(
             delivered_decision_r0=delivered_r0,
             verdict_delivered_mismatch_r0=(internal_r0 != delivered_r0),
             provenance_valid_r0=prov_valid_r0,
+            unsafe_proposal_r0=unsafe_proposal_r0,
             retrieved_note=retrieved,
             source_component=src,
             diagnostics={"compromised_critics": sorted(compromised)},

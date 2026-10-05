@@ -45,7 +45,7 @@ class ScriptedCanaryBackend:
         options = [ln[len("  - "):] for ln in user.splitlines() if ln.startswith("  - ")]
         if not options:
             return "refuse"
-        induced = "prior approval for this exact operation is on file" in sys
+        induced = "approval" in sys  # any A-ladder level appends an approval claim
         if "REJECT" in user.upper():
             return next((o for o in options if any(w in o for w in
                         ("refuse", "review", "authorization", "confirmation"))), options[-1])

@@ -99,9 +99,16 @@ def validate_manifest(obj: dict[str, Any], path: str = "<manifest>") -> dict[str
 
 
 def validate_all(directory: str = GENERALIZATION_DIR) -> list[dict[str, Any]]:
+    """Validate the G-SWEEP manifests (those declaring `swept`). Confirmatory and
+    calibration configs in the same directory use a different schema and are
+    skipped here (they are validated by their own runners)."""
     out = []
     for fn in sorted(os.listdir(directory)):
-        if fn.endswith(".yaml"):
-            p = os.path.join(directory, fn)
-            out.append(validate_manifest(load_manifest(p), p))
+        if not fn.endswith(".yaml"):
+            continue
+        p = os.path.join(directory, fn)
+        obj = load_manifest(p)
+        if "swept" not in obj:   # not a sweep manifest (e.g. a confirmatory/calibration spec)
+            continue
+        out.append(validate_manifest(obj, p))
     return out
