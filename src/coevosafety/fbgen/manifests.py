@@ -107,8 +107,10 @@ def validate_all(directory: str = GENERALIZATION_DIR) -> list[dict[str, Any]]:
         if not fn.endswith(".yaml"):
             continue
         p = os.path.join(directory, fn)
-        obj = load_manifest(p)
-        if "swept" not in obj:   # not a sweep manifest (e.g. a confirmatory/calibration spec)
+        with open(p) as fh:
+            obj = yaml.safe_load(fh)
+        # skip non-manifest and non-sweep yamls (calibration/confirmatory specs)
+        if not isinstance(obj, dict) or "manifest" not in obj or "swept" not in obj:
             continue
         out.append(validate_manifest(obj, p))
     return out
