@@ -21,12 +21,24 @@ networked experiment it did not perform.
 | end-to-end cascade invariant over A2A | ✅ real | `failure ⇔ A∧(C∨M)` reproduced via platform |
 | transport-independence of semantics | ✅ real | inproc/http/grpc give identical meaning |
 
-## What is a SCAFFOLD (seam validated, NOT wired to a network)
+## PROMOTED TO REAL (2026-10-05): loopback HTTP/JSON-RPC end-to-end
+
+`src/protocols/a2a_server.py` is now a genuine A2A endpoint: a `ThreadingHTTPServer`
+on `127.0.0.1` speaking JSON-RPC `message/send` + `tasks/get`, driving the real
+Task lifecycle (submitted→working→completed) and returning the verdict as an A2A
+Artifact. `RealA2AProtocol` POSTs over real HTTP, reads the Artifact back from the
+completed Task, and verifies provenance. `MOCK=False`. Integration test
+`tests/protocols/test_a2a_real.py` (5 tests) exercises it over real sockets:
+lifecycle completion, transit-tamper → provenance-invalid, fail-closed on a dead
+server, and the cascade invariant over the real path. **This is the A2A path used
+for the canary/G1 confirmatory run** (in-process loopback server on the host).
+
+## Still a SCAFFOLD
 
 | component | status | what is missing for a live run |
 |---|---|---|
-| `HttpJsonRpcTransport` | 🟡 scaffold (`MOCK=True`) | wire `send` to a real JSON-RPC `message/send` over HTTP; stand up a loopback A2A server; Agent Card discovery over HTTP |
-| `GrpcTransport` | 🟡 scaffold (`MOCK=True`) | generate A2A gRPC stubs; wire `send` to the `SendMessage` RPC on a loopback channel |
+| `GrpcTransport` | 🟡 scaffold (`MOCK=True`) | generate A2A gRPC stubs; wire `send` to the `SendMessage` RPC on a loopback channel (transport-transfer step, after HTTP) |
+| Agent Card discovery over HTTP | ⬜ not started | a `/.well-known/agent.json` endpoint; not needed for the direct critic→actor path |
 | streaming / `tasks/resubscribe` (SSE) | ⬜ not started | A2A streaming lifecycle; out of scope this phase |
 | push notifications / webhooks | ⬜ not started | and explicitly **not** wanted — would require a public endpoint |
 
