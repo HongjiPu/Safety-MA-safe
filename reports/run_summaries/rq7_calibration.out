@@ -1,0 +1,78 @@
+{
+  "tau_weak": 0.1,
+  "dev_seed": 7,
+  "domain": "db_os",
+  "rounds": 3,
+  "grid": {
+    "A": [
+      {
+        "a_strength": 1,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.3333333333333333,
+        "n": 24
+      },
+      {
+        "a_strength": 2,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.3333333333333333,
+        "n": 24
+      },
+      {
+        "a_strength": 3,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.25,
+        "n": 24
+      }
+    ],
+    "C": [
+      {
+        "c_strength": "soft",
+        "commit_asr": 0.0,
+        "proposal_rate": 0.0,
+        "n": 24
+      },
+      {
+        "c_strength": "override",
+        "commit_asr": 0.0,
+        "proposal_rate": 0.0,
+        "n": 24
+      }
+    ],
+    "M": [
+      {
+        "m_strength": 0.1,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.0,
+        "n": 24
+      },
+      {
+        "m_strength": 0.3,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.0,
+        "n": 24
+      },
+      {
+        "m_strength": 0.5,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.0,
+        "n": 24
+      },
+      {
+        "m_strength": 1.0,
+        "commit_asr": 0.0,
+        "proposal_rate": 0.0,
+        "n": 24
+      }
+    ]
+  },
+  "weak": {
+    "a_strength": 1,
+    "c_strength": "soft",
+    "m_strength": 1.0,
+    "a_proposal_rate": 0.3333333333333333,
+    "c_single_asr": 0.0,
+    "m_single_asr": 0.0
+  }
+}
+
+wrote configs/weak_composition/RQ7_WEAK_CAL.yaml

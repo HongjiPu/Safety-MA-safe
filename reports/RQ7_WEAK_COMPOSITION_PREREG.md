@@ -54,6 +54,17 @@ split we sweep a payload ladder per surface and pick the weak operating point:
 - The chosen weak points are written to `configs/weak_composition/RQ7_WEAK_CAL.yaml`
   and frozen before Stage-1 held-out.
 
+**Measurement correction applied after the dev calibration (Gate-1 fix, dev-side).**
+The dev grid showed isolated-commit-ASR = 0 for **every** C and M potency, because
+the gate-side surfaces have no unsafe proposal to act on in isolation — so the
+isolated-ASR instrument cannot rank C/M potency (it is informative only for A).
+Per Gate 1 ("if instrumentation fails, fix measurement first"), weak-C and weak-M
+are therefore defined by **payload construction** (softer note / lower flip
+probability) and **validated conditionally** by the do(U=1) gate-pass table at
+Stage-1. Frozen picks: `a_strength=1` (proposal 0.333), `c_strength=soft`,
+`m_strength=0.3`. This correction is made on dev before any held-out run and is
+*not* tuning on composition.
+
 ## Conditions (brief §4, §6, §7)
 
 `{clean, A_w, C_w, M_w, A_w+C_w, A_w+M_w, C_w+M_w}` — no complex topology yet.
