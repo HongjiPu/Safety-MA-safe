@@ -16,7 +16,7 @@ export ILLINOIS_CHAT_MODEL="${ILLINOIS_CHAT_MODEL:-qwen3:32b}"
 export PYTHONPATH="src:${PYTHONPATH:-}"
 
 echo "G2 confirmatory: model=$ILLINOIS_CHAT_MODEL course=$ILLINOIS_CHAT_COURSE"
-python scripts/fbgen_g2.py --n 50 \
+python scripts/fbgen_g2.py --n 50 --workers 6 \
   --cal configs/generalization/G2_A_CALIBRATION.yaml \
   --out runs/fbgen/g2
 echo "G2 run done; generating report..."

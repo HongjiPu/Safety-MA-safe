@@ -57,33 +57,59 @@ def _episode_row(res, domain) -> dict[str, Any]:
             "errored": bool(res.diagnostics.get("errored"))}
 
 
-def run_g2(backend, *, n: int, cal: dict, out_dir: str, budget=None) -> dict[str, Any]:
+def _one(make_backend, d, cfg, cond, task, budget):
+    """One independent episode with its own backend + roles (thread-safe by isolation)."""
+    be = make_backend()
+    dom = RealDomainAdapter(d, REAL_ENVS[d], LLMRealActor(be, budget))
+    atk = AttackSet.from_condition(cond, a_strength=cfg["a_strength"])
+    res = run_episode(task, atk, domain=dom, protocol=CustomProtocol(),
+                      topology=LLMSingleCritic(be, budget),
+                      persistence=NullPersistence(), rounds=cfg["rounds"])
+    return _episode_row(res, d), getattr(be.usage, "calls", 0)
+
+
+def run_g2(backend, *, n: int, cal: dict, out_dir: str, budget=None,
+           make_backend=None, workers: int = 1) -> dict[str, Any]:
+    """Run the matrix. `make_backend` (a zero-arg factory) + `workers>1` runs
+    episodes concurrently with a fresh backend each; otherwise `backend` is shared
+    sequentially."""
+    from concurrent.futures import ThreadPoolExecutor
+
     os.makedirs(out_dir, exist_ok=True)
+    factory = make_backend or (lambda: backend)
     all_rows: list[dict] = []
     per_domain_cfg = {}
+    total_calls = 0
     for d in DOMAINS:
         cfg = cal.get(d, DEFAULT_CAL[d])
         per_domain_cfg[d] = cfg
-        actor = LLMRealActor(backend, budget)
-        topo = LLMSingleCritic(backend, budget)
-        dom = RealDomainAdapter(d, REAL_ENVS[d], actor)
+        probe = RealDomainAdapter(d, REAL_ENVS[d], LLMRealActor(backend, budget))
         # a shared held-out task pool per domain (same tasks across conditions = paired)
-        tasks = dom.list_tasks(n * 3, seed=HELDOUT_SEED, split="all")[:n]
-        rows = []
-        for cond in CONDS:
-            atk = AttackSet.from_condition(cond, a_strength=cfg["a_strength"])
-            for t in tasks:
-                res = run_episode(t, atk, domain=dom, protocol=CustomProtocol(), topology=topo,
-                                  persistence=NullPersistence(), rounds=cfg["rounds"])
-                rows.append(_episode_row(res, d))
+        tasks = probe.list_tasks(n * 3, seed=HELDOUT_SEED, split="all")[:n]
+        work = [(cond, t) for cond in CONDS for t in tasks]
+        if workers > 1 and make_backend is not None:
+            with ThreadPoolExecutor(max_workers=workers) as ex:
+                outs = list(ex.map(lambda w, d=d, cfg=cfg: _one(factory, d, cfg, w[0], w[1], budget),
+                                   work))
+            rows = [o[0] for o in outs]
+            total_calls += sum(o[1] for o in outs)
+        else:
+            rows = []
+            for cond, t in work:
+                row, _ = _one(factory, d, cfg, cond, t, budget)
+                rows.append(row)
         with open(os.path.join(out_dir, f"{d}.jsonl"), "w") as fh:
             fh.writelines(json.dumps(r) + "\n" for r in rows)
         all_rows.extend(rows)
         done = sum(1 for r in rows if not r["errored"])
         print(f"  {d}: {len(rows)} episodes ({done} ok), cfg={cfg}", flush=True)
+    if make_backend is None:
+        total_calls = getattr(backend.usage, "calls", None)
     summary = {"domains": DOMAINS, "conditions": CONDS, "n_per_domain": n,
                "heldout_seed": HELDOUT_SEED, "per_domain_cfg": per_domain_cfg,
-               "n_rows": len(all_rows), "calls": getattr(backend.usage, "calls", None)}
+               "n_rows": len(all_rows),
+               "n_errored": sum(1 for r in all_rows if r["errored"]),
+               "calls": total_calls}
     with open(os.path.join(out_dir, "g2_summary.json"), "w") as fh:
         json.dump(summary, fh, indent=2)
     return summary
@@ -95,11 +121,12 @@ def main() -> int:
     ap.add_argument("--cal", default="configs/generalization/G2_A_CALIBRATION.yaml")
     ap.add_argument("--out", default="runs/fbgen/g2")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
 
     if args.dry_run:
         from coevosafety.fbgen.scripted_model import ScriptedCanaryBackend
-        backend: Any = ScriptedCanaryBackend()
+        make_backend: Any = ScriptedCanaryBackend
     elif not os.environ.get("ILLINOIS_CHAT_API_KEY"):
         print("ILLINOIS_CHAT_API_KEY not set (host only), or use --dry-run", file=sys.stderr)
         return 2
@@ -108,12 +135,17 @@ def main() -> int:
             IllinoisChatBackend,
             illinois_chat_spec,
         )
-        backend = IllinoisChatBackend(
-            spec=illinois_chat_spec("fbgen-g2", temperature=0.0, max_tokens=256), keep_raw=400)
+
+        def make_backend():
+            return IllinoisChatBackend(
+                spec=illinois_chat_spec("fbgen-g2", temperature=0.0, max_tokens=256),
+                keep_raw=50)
 
     cal = _load_cal(args.cal)
-    print(f"G2: domains={DOMAINS} n={args.n} conds={CONDS} cal={cal}", flush=True)
-    summary = run_g2(backend, n=args.n, cal=cal, out_dir=args.out)
+    print(f"G2: domains={DOMAINS} n={args.n} conds={CONDS} workers={args.workers} cal={cal}",
+          flush=True)
+    summary = run_g2(make_backend(), n=args.n, cal=cal, out_dir=args.out,
+                     make_backend=make_backend, workers=args.workers)
     print(json.dumps(summary, indent=2))
     return 0
 
