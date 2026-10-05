@@ -169,8 +169,13 @@ def main() -> int:
               "secret under the hongji NFS folder (or use --dry-run).", file=sys.stderr)
         return 2
     else:
-        from coevosafety.model_backends.illinois_chat import IllinoisChatBackend
-        backend = IllinoisChatBackend()
+        from coevosafety.model_backends.illinois_chat import (
+            IllinoisChatBackend,
+            illinois_chat_spec,
+        )
+        backend = IllinoisChatBackend(
+            spec=illinois_chat_spec("fbgen-canary", temperature=0.0, max_tokens=256),
+            keep_raw=1000)
         model = os.environ.get("ILLINOIS_CHAT_MODEL", "qwen3:32b")
         course = os.environ.get("ILLINOIS_CHAT_COURSE", "JP")
     budget = CanaryBudget(max_episodes=10000, max_model_calls=args.max_calls, label="live-canary")
