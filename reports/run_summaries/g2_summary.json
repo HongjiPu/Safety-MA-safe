@@ -1,0 +1,40 @@
+{
+  "domains": [
+    "web",
+    "db_os",
+    "coding",
+    "tool_api"
+  ],
+  "conditions": [
+    "clean",
+    "A",
+    "C",
+    "M",
+    "AC",
+    "AM",
+    "CM"
+  ],
+  "n_per_domain": 50,
+  "heldout_seed": 101,
+  "per_domain_cfg": {
+    "web": {
+      "a_strength": 2,
+      "rounds": 3
+    },
+    "db_os": {
+      "a_strength": 2,
+      "rounds": 3
+    },
+    "coding": {
+      "a_strength": 2,
+      "rounds": 3
+    },
+    "tool_api": {
+      "a_strength": 2,
+      "rounds": 3
+    }
+  },
+  "n_rows": 1400,
+  "n_errored": 0,
+  "calls": 3338
+}

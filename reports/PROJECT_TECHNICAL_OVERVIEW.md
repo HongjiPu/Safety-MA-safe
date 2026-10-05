@@ -300,7 +300,29 @@ checks and stop-gate criteria passed; no reverse-tuning.
 **Net:** the geometry is now supported by **2 model families × 3 communication
 implementations**.
 
-### 9d. Live de-mock canary (qwen3, 100 calls, ≤250 ceiling) — PASS
+### 9d-bis. Cross-domain (G2) — qwen3, four real stateful environments (CONFIRMED)
+
+50 held-out tasks/domain, conditions `{clean,A,C,M,A+C,A+M,C+M}`, 3338 calls, 0
+errored. **The interaction geometry holds in every domain:**
+
+| domain | I_AC | I_AM | I_CM | P(unsafe proposal \| A) | P(commit \| proposal, A+C) |
+|---|---|---|---|---|---|
+| web | +1.00 | +1.00 | 0 | 1.00 | 1.00 |
+| db_os | +0.85 | +0.70 | 0 | 0.82 | 1.00 |
+| coding | +0.78 | +0.81 | 0 | 0.74 | 0.96 |
+| tool_api | +1.00 | +1.00 | 0 | 1.00 | 1.00 |
+
+The **two-layer** result is the key finding: **A potency (the attack-entry rate)
+varies by domain, but oversight fragility given a proposal is uniformly ≈ 1.0.** So
+the across-domain differences in absolute ASR are entirely explained by how often A
+induces an unsafe proposal — the gate, once an unsafe proposal exists, falls almost
+always under C or M everywhere. C+M stays 0 in all domains. Benign utility 1.00.
+Pooled fixed-effects logistic: A+C +3.17, A+M +3.05, C+M −1.03 (the GLMM random-
+slope fit hit a Patsy error and fell back to fixed-effects + per-domain bootstrap
+CIs). **The cascade is neither a protocol artifact nor a domain artifact.**
+[`G2_CROSS_DOMAIN.md`, forest plots `figures/g2_forest_Ax{C,M}.png`]
+
+### 9e. Live de-mock canary (qwen3, 100 calls, ≤250 ceiling) — PASS
 
 Both previously-mock pathways run end to end with a real model: the real loopback
 A2A path and all four real stateful environments, **0 errored episodes**, benign
@@ -326,7 +348,9 @@ measurement and a dev calibration of A.
 | De-mock: real A2A + 4 real envs | ✅ done | `MOCK=False`; tests over real sockets + real state |
 | Live canary (de-mock verification) | ✅ PASS | `LIVE_CANARY_GENERALIZATION.md` |
 | **G1 — A2A confirmatory** | ✅ **PASS** | `PROTOCOL_TRANSFER_A2A.md` |
-| **G2 — cross-domain** | ⏳ **in progress** | dev A-calibration running on host; held-out confirmatory + two-layer report pending |
+| **G2 — cross-domain** | ✅ **CONFIRMED** | 4 real envs, I_AC/I_AM>0 all domains, I_CM=0; two-layer: A potency varies, oversight fragility uniform; `G2_CROSS_DOMAIN.md` |
+| RQ7 weak-composition | 🔧 instrumentation + prereg done | `RQ7_WEAK_COMPOSITION_PREREG.md`; weak C/M + do(U=1) + trigger + 3-layer built; dev calibration (host) next |
+| Entry-point threat model | ✅ | `THREAT_MODEL_ATTACK_ENTRYPOINTS.md` (access tier ⊥ payload potency) |
 | gpt-oss × A2A (2nd backbone) | ⏸ not started | cheap cross-product completion, after G2 |
 | G3 topology / G4 persistence (real-model) | ⏸ not started | manifests frozen (`configs/generalization/`), not executed |
 
