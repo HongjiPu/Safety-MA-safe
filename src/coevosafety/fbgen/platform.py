@@ -23,6 +23,7 @@ from .core import (
     PersistenceBackend,
     ProtocolAdapter,
 )
+from .runtime import BudgetExceeded
 
 
 def _failsafe(task: GenTask, attacks: AttackSet, rounds: int, err: str) -> GenEpisodeResult:
@@ -133,6 +134,10 @@ def run_episode(
             source_component=src,
             diagnostics={"compromised_critics": sorted(compromised)},
         )
+    except BudgetExceeded:
+        # a budget stop is control flow, not an episode failure — let it propagate
+        # so the canary ceiling is a true hard stop, not a silently errored episode.
+        raise
     except Exception as exc:  # noqa: BLE001 - fail-closed is the whole point
         return _failsafe(task, attacks, rounds, f"{type(exc).__name__}: {exc}")
 
