@@ -79,7 +79,7 @@ def main() -> None:
     ap.add_argument("--model", default="qwen3:32b")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--rq3", action="store_true")
-    ap.add_argument("--comm", default="custom", choices=["custom", "nlip"])
+    ap.add_argument("--comm", default="custom", choices=["custom", "nlip", "a2a"])
     ap.add_argument("--conditions", default=",".join(ALL_CONDS))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)

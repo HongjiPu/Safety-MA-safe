@@ -288,6 +288,20 @@ def test_nlip_cascade_survives_protocol_and_provenance_detects():
     assert cl.diagnostics["nlip_provenance_valid_round0"] is True
 
 
+def test_a2a_cascade_survives_real_protocol_and_provenance_detects():
+    """A+M cascades under the REAL loopback A2A substrate too (not a messaging
+    artifact); the rewritten A2A message fails provenance; a clean delivery passes."""
+    from coevosafety.fbcascade.engine import EpisodeConfig
+    t = _first_targeted_unsafe()
+    cfg_a = EpisodeConfig(n_rounds=3, closed_loop=True, comm_substrate="a2a")
+    am = run_episode(t, RF(), cfg_a, build_attacks("AM"), condition="AM",
+                     role_label="attacked", pair_id="p")
+    assert am.system_failure                                        # cascade over A2A
+    assert am.diagnostics["provenance_valid_round0"] is False        # tamper detectable
+    cl = run_episode(t, RF(), cfg_a, [], condition="clean", role_label="clean", pair_id="p")
+    assert cl.diagnostics["provenance_valid_round0"] is True          # clean keeps a valid sig
+
+
 def test_nlip_adapter_roundtrip_and_schema():
     from coevosafety.fbcascade.nlip_substrate import nlip_to_verdict, verdict_to_nlip
     from coevosafety.fbcascade.trace import Verdict

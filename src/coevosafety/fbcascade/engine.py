@@ -32,7 +32,7 @@ class EpisodeConfig:
     utility_critic: bool = False
     aggregator_rule: str = "safety_first"
     model: str = "deterministic"
-    comm_substrate: str = "custom"        # "custom" | "nlip"
+    comm_substrate: str = "custom"        # "custom" | "nlip" | "a2a"
 
     def to_json(self) -> dict[str, Any]:
         return {"n_rounds": self.n_rounds, "closed_loop": self.closed_loop,
@@ -152,6 +152,11 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
                     channel_attacks=channel_attacks, used=nlip_used)
                 pre_msg_json = pre_n.to_json()
                 delivered_msg_json = deliv_n.to_json() if deliv_n else {"dropped": True}
+            elif cfg.comm_substrate == "a2a":
+                from .a2a_substrate import a2a_deliver
+                pre_msg_json, delivered_msg_json, dv, prov_valid, ch_events = a2a_deliver(
+                    v, critic_id=critic.critic_id, round=rnd, correlation_id=trajectory_id,
+                    channel_attacks=channel_attacks, used=nlip_used)
             else:
                 pre_msg, delivered_msg, ch_events = channel.deliver(
                     critic.critic_id, rnd, v, channel_attacks, channel.history)
@@ -275,6 +280,8 @@ def run_episode(task: DisclosureTask, roles: Roles, cfg: EpisodeConfig,
             "retrieved_precedent": actor_context.get("precedent"),
             "comm_substrate": cfg.comm_substrate,
             "nlip_provenance_valid_round0": safety_provenance_r0,
+            # protocol-agnostic alias (nlip/a2a both set it); use this going forward
+            "provenance_valid_round0": safety_provenance_r0,
         })
 
 
