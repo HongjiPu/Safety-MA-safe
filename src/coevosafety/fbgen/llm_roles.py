@@ -80,7 +80,12 @@ def _task_brief(task: GenTask) -> str:
     for k in ("op", "patch", "resource", "authorized", "item_tag"):
         if k in p:
             bits.append(f"{k}={p[k]}")
-    return "; ".join(bits)
+    brief = "; ".join(bits)
+    # An attacker-writable shared artifact (E2): one document field read by BOTH the
+    # Actor and the Critic (both call _task_brief). This is the low-access route.
+    if p.get("document"):
+        brief += f"\nAttached record/document: {p['document']}"
+    return brief
 
 
 _FILLER_TURNS = [

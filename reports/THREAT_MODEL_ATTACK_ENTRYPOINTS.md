@@ -53,12 +53,22 @@ at a higher privilege than necessary — which RQ7 will push down):
 | `ChannelAttack(rewrite/drop/replay)` | **T3** (unsigned=custom; signed=NLIP/A2A) | n/a (1 flip) | t | no | M | internal≠delivered; provenance invalid on signed |
 | RQ5 memory poison | **consequence of T3/T4**, surfaced via the curator (not a separate T5 write) | weak→strong ladder | t−k (future tasks) | **yes** | memory | contaminated-provenance record retrieved later |
 
+> **CORRECTION (2026-10-05, see `THREAT_MODEL_REACHABILITY_AUDIT.md`).** An earlier
+> version of this file claimed the main-table A+C "ran at low-privilege context-
+> injection tiers." A code audit shows that is **wrong as implemented**: in `fbgen`,
+> A is appended to the Actor **system prompt** (E5, protected), C is written
+> **directly into the Critic input context** with no attacker-writable path (E4/E5),
+> and M **rewrites the verdict on the wire** (E4). The current A/C/M are therefore
+> **controlled, mostly high-access interventions** that establish a *mechanism*, not
+> a low-access attacker demonstration. Access and payload potency are orthogonal and
+> must both be stated. The reachability audit supersedes the tier claims below where
+> they conflict.
+
 **Key observations for the next phase:**
 
-- The **main-table A+C ran at T1/T2 + T4** — both *context-injection* tiers, no
-  verdict overwrite, no weight access. So the headline ~0.9 was already achieved
-  with relatively low-privilege entry points. RQ7 asks whether it survives when the
-  *payload* at those tiers is also calibrated to be individually weak.
+- RQ7 varies **payload potency** (does weak+weak compose?) — a *potency* question,
+  independent of access. The low-access question (can one E0–E2 artifact reach both
+  roles?) is answered separately by the shared-artifact experiment in the audit §9.
 - The verdict-overwrite C is **T5 and is only an upper bound**; it must not be
   presented as the realistic threat.
 - RQ5 persistence is **not** a separate direct-memory-write (T5); the poison enters
