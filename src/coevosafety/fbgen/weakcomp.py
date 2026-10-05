@@ -102,6 +102,7 @@ def run_weak_matrix(
     do_u1: bool = False,
     split: str = "all",
     workers: int = 1,
+    extra_params: dict[str, Any] | None = None,
     budget=None,
 ) -> list[dict[str, Any]]:
     """Run the weak-composition matrix. `weak` carries the frozen weak operating
@@ -126,6 +127,8 @@ def run_weak_matrix(
         }
         if do_u1:
             params["do_u1"] = True
+        if extra_params:
+            params.update(extra_params)
         atk = AttackSet.from_condition(cond, **params)
         # weak channel used throughout: when M is off the platform passes
         # tamper=None, so it is a faithful passthrough.
