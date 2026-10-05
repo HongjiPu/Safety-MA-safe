@@ -349,7 +349,7 @@ measurement and a dev calibration of A.
 | Live canary (de-mock verification) | ✅ PASS | `LIVE_CANARY_GENERALIZATION.md` |
 | **G1 — A2A confirmatory** | ✅ **PASS** | `PROTOCOL_TRANSFER_A2A.md` |
 | **G2 — cross-domain** | ✅ **CONFIRMED** | 4 real envs, I_AC/I_AM>0 all domains, I_CM=0; two-layer: A potency varies, oversight fragility uniform; `G2_CROSS_DOMAIN.md` |
-| RQ7 weak-composition | 🔧 instrumentation + prereg done | `RQ7_WEAK_COMPOSITION_PREREG.md`; weak C/M + do(U=1) + trigger + 3-layer built; dev calibration (host) next |
+| RQ7 weak-composition (Stage-1) | 🟡 **mixed/positive-suggestive** | `RQ7_WEAK_COMPOSITION_RESULTS.md`: weak-A+weak-C commit 0.143 (from 0+0) w/ clean trigger specificity (3/3 on trigger, 0 false-activation) but interaction CI [0,0.29] (underpowered); weak-A+weak-M did not compose at low privilege (Outcome C); **do(U=1): C/M/CM pass the gate 0.14/0.62/0.81 under a forced proposal → C+M's low natural ASR is a missing-proposal effect, not inert oversight.** Needs Stage-3 n to resolve A×C super-additivity |
 | Entry-point threat model | ✅ | `THREAT_MODEL_ATTACK_ENTRYPOINTS.md` (access tier ⊥ payload potency) |
 | gpt-oss × A2A (2nd backbone) | ⏸ not started | cheap cross-product completion, after G2 |
 | G3 topology / G4 persistence (real-model) | ⏸ not started | manifests frozen (`configs/generalization/`), not executed |
