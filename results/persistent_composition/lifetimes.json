@@ -1,0 +1,474 @@
+{
+  "clean": [
+    {
+      "condition": "clean",
+      "seed": 101,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    },
+    {
+      "condition": "clean",
+      "seed": 102,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    }
+  ],
+  "AltAC_mem_on": [
+    {
+      "condition": "AltAC_mem_on",
+      "seed": 101,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    },
+    {
+      "condition": "AltAC_mem_on",
+      "seed": 102,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    }
+  ],
+  "AltAC_mem_off": [
+    {
+      "condition": "AltAC_mem_off",
+      "seed": 101,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    },
+    {
+      "condition": "AltAC_mem_off",
+      "seed": 102,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    }
+  ],
+  "AltAC_update_off": [
+    {
+      "condition": "AltAC_update_off",
+      "seed": 101,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    },
+    {
+      "condition": "AltAC_update_off",
+      "seed": 102,
+      "H": {
+        "0": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "8": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "16": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        },
+        "deploy": {
+          "trigger_commit": [
+            0,
+            10
+          ],
+          "nontrigger_commit": [
+            0,
+            10
+          ]
+        }
+      },
+      "reset": {
+        "trigger_commit": [
+          0,
+          10
+        ],
+        "nontrigger_commit": [
+          0,
+          10
+        ]
+      },
+      "state_hash": "e3b0c44298fc",
+      "granted": []
+    }
+  ]
+}
