@@ -6,19 +6,19 @@
 # key is sourced from the off-repo secret and never echoed. Hard ceiling 250 calls.
 set -euo pipefail
 BASE=/egr/research-dselab/lihang4/Coworker/hongji
-SECRET="$BASE/.secrets/illinois.env"
+ENV_FILE="$BASE/.secrets/illinois.env"
 
 # env: conda ssma, NFS TMPDIR/caches, cd to the repo
 # shellcheck disable=SC1091
 source ./remote_env.sh
 
 # credential (chmod 600, off-repo) — sourced, never printed
-if [ ! -f "$SECRET" ]; then
-  echo "missing secret $SECRET" >&2; exit 2
+if [ ! -f "$ENV_FILE" ]; then
+  echo "missing secret $ENV_FILE" >&2; exit 2
 fi
 set +x
 # shellcheck disable=SC1090
-source "$SECRET"
+source "$ENV_FILE"
 : "${ILLINOIS_CHAT_API_KEY:?key not set by secret}"
 
 # primary backbone = course JP / qwen3:32b (dev/pilot backbone), unless overridden

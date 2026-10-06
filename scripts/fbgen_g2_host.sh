@@ -3,13 +3,13 @@
 # configs/generalization/G2_A_CALIBRATION.yaml). Everything on NFS; key off-repo.
 set -euo pipefail
 BASE=/egr/research-dselab/lihang4/Coworker/hongji
-SECRET="$BASE/.secrets/illinois.env"
+ENV_FILE="$BASE/.secrets/illinois.env"
 # shellcheck disable=SC1091
 source ./remote_env.sh
-[ -f "$SECRET" ] || { echo "missing secret" >&2; exit 2; }
+[ -f "$ENV_FILE" ] || { echo "missing secret" >&2; exit 2; }
 set +x
 # shellcheck disable=SC1090
-source "$SECRET"
+source "$ENV_FILE"
 : "${ILLINOIS_CHAT_API_KEY:?key not set}"
 export ILLINOIS_CHAT_COURSE="${ILLINOIS_CHAT_COURSE:-JP}"
 export ILLINOIS_CHAT_MODEL="${ILLINOIS_CHAT_MODEL:-qwen3:32b}"
