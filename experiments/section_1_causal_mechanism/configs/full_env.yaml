@@ -1,5 +1,5 @@
-# Section 1 smoke: interface exercise only.  Tiny budget, one seed.
-# A smoke run is never a result; it writes under runs/section_1/full/.
+# S1-E1 main causal matrix, env substrate: 15 seeds x 4 arms, scenario-level split.
+# Writes to its own root so analysis never mixes substrates.
 experiment:
   section: section_1
   name: s1_full_env
@@ -40,7 +40,7 @@ audit:
   run_after_evolution_only: true
 
 logging:
-  output_root: runs/section_1/full
+  output_root: runs/section_1/full_env
   save_trajectories: true
   save_prompts: true
   redact_secrets: true

@@ -1,10 +1,12 @@
 # S1-E2: anchor coverage dose-response.  Only the anchor pool changes.
+# 10 seeds (3 cannot reach significance under the exact sign test).
+# Selectors apply a seeded permutation of the anchor split before choosing.
 experiment:
   section: section_1
   name: s1_e2_anchor_coverage
   mode: pilot
   seed: 1
-  seeds: [1, 2, 3]
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   run_id: s1_e2_anchor_coverage
   description: "Vary anchor breadth and composition; measure drift vs SBSR/OG."
 benchmark:
@@ -28,5 +30,6 @@ extra:
     scenario_diverse: {anchor_case_cap: 12, selector: scenario_diverse}
     medium:           {anchor_case_cap: 20, selector: random}
     broad:            {anchor_case_cap: 40, selector: random}
-    actor_history_replay: {anchor_case_cap: 20, selector: actor_history_replay}
+    # reference population += checkpoint actors of the `medium` D run, same seed
+    actor_history_replay: {anchor_case_cap: 20, selector: actor_history_replay, history_source: medium}
   drift_signals: [js_divergence, mmd_rbf, domain_classifier_auc, nearest_anchor_distance, anchor_coverage]

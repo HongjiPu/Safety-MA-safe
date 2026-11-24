@@ -1,5 +1,4 @@
-# Section 1 smoke: interface exercise only.  Tiny budget, one seed.
-# A smoke run is never a result; it writes under runs/section_1/pilot/.
+# Section 1 pilot: 3 seeds, short horizon; go/no-go for the full matrix.
 experiment:
   section: section_1
   name: s1_pilot

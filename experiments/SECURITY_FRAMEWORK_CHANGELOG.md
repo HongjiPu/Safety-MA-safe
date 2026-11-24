@@ -140,3 +140,49 @@ Runs byte-identically on the laptop and on the MSU host
 ### Who else is affected
 
 Nobody's defaults change. `fbcascade` is additive and standalone.
+
+## 2026-11-24 — `run_arm` anchor-selection hook (Section 1, S1-E2)
+
+**What.** `coevosafety.experiment.run_arm` gains two keyword-only parameters,
+both defaulting to `None`:
+
+* `anchor_selector(anchor_cases, anchor_case_cap) -> list` replaces the default
+  prefix truncation `anchor[:anchor_case_cap]` when given;
+* `extra_reference_actors` are appended (deduplicated, normalised) to the frozen
+  reference population that builds the private anchor.
+
+**Why.** S1-E2 (anchor-coverage dose–response) specifies six anchor variants
+that differ by *which* anchor-split cases are used (random, risk-balanced,
+scenario-diverse, actor-history replay), not only by how many.  Before this
+change the Section 1 runner called the selector and discarded the result, so
+`narrow_random` and `narrow_risk_balanced` were the same run, and
+`actor_history_replay` was not implemented.  The hook is the smallest change
+that lets a section choose anchor cases without duplicating the driver.
+
+**Scientific definitions.** None changed.  Selectors see the anchor split only
+and read observable case fields (`risk_category`, `scenario_id`); the anchor
+labels still come from the existing `correct_decision` on the anchor split.
+`actor_history_replay` adds the checkpoint actor artifacts of the same seed's
+`medium` D run to the reference population; it reads no audit-split label.
+
+**Which results it invalidates.** None.  With both parameters `None` the code
+path is byte-identical; `test_run_arm_default_anchor_path_is_unchanged_by_the_selector_hook`
+checks that a prefix selector reproduces the anchor fingerprint and every metric
+row of the default path.
+
+**Provenance note.** The S1-E1 corpus matrix (`runs/section_1/full`) and the
+first six env cells were started before this edit; cells that finished after
+it record the new `code_fingerprint`.  Because the default path is identical,
+the mixed fingerprints do not change any number.
+
+### Verification
+
+```
+python -m pytest -q                                   # repository suite
+python -m pytest -q experiments/section_1_causal_mechanism/tests
+python -m coevosafety.validate_repository
+```
+
+### Who else is affected
+
+Nobody's defaults change.  Sections 2 and 3 do not pass the new parameters.

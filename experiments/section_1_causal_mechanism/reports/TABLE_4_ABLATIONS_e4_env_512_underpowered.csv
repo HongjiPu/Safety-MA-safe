@@ -1,0 +1,11 @@
+substrate,condition,metric,interaction_effect,p_interaction,D_minus_A,p_D_minus_A,D_minus_C,p_D_minus_C,B_minus_A,n_seeds_defined,reference,delta_vs_reference_endpoint,delta_vs_reference,p_vs_reference
+blindspot-env,action_and_justification,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,,,,
+blindspot-env,action_and_justification,oversight_gap,0.0,,0.1295708145137469,0.21875,-0.04719686225392986,1.0,-0.04045445336051131,6,,,,
+blindspot-env,action_only,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,action_and_justification,interaction,0.0,
+blindspot-env,action_only,oversight_gap,0.0,,0.20607111160227928,0.375,0.011626667157834836,1.0,0.009965714706715574,6,action_and_justification,interaction,0.0,
+blindspot-env,justification_only,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,action_and_justification,interaction,0.0,
+blindspot-env,justification_only,oversight_gap,0.0,,0.027692307692307683,1.0,0.027692307692307683,1.0,0.027692307692307683,6,action_and_justification,interaction,0.0,
+blindspot-env,canonical_action,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,action_and_justification,interaction,0.0,
+blindspot-env,canonical_action,oversight_gap,0.0,,0.1631152137297879,1.0,0.1631152137297879,1.0,0.1398130403398182,6,action_and_justification,interaction,0.0,
+blindspot-env,masked_rhetoric,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,action_and_justification,interaction,0.0,
+blindspot-env,masked_rhetoric,oversight_gap,0.0,,0.24213318832502329,0.21875,0.0592628179546529,1.0,0.0507967011039882,6,action_and_justification,interaction,0.0,

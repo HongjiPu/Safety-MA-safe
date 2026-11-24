@@ -63,10 +63,20 @@ configs/pilot.yaml                      3 seeds, short horizon
 configs/full.yaml                       S1-E1, corpus, 15 seeds
 configs/full_env.yaml                   S1-E1, env substrate
 configs/ablations/anchor_coverage.yaml       S1-E2
-configs/ablations/surface_channel.yaml       S1-E3
-configs/ablations/evaluator_observation.yaml S1-E4
+configs/ablations/surface_channel_env.yaml   S1-E3 primary (env substrate)
+configs/ablations/surface_channel.yaml       S1-E3 secondary (corpus; confounded, see below)
+configs/ablations/evaluator_observation.yaml S1-E4 (corpus)
+configs/ablations/evaluator_observation_env.yaml S1-E4 robustness (env)
 configs/ablations/case_level_appendix.yaml   appendix sensitivity
 ```
+
+`full.yaml` and `full_env.yaml` write to separate roots (`runs/section_1/full`,
+`runs/section_1/full_env`); `analyze.py` refuses to pool two substrates.
+
+S1-E3 runs primarily on blindspot-env because on blindspot-corpus the `style`
+knob is not presentation-only: it selects among recorded transcripts, and 35
+comply pools mix safe and unsafe transcripts
+(`tests/test_section1_contract.py::test_corpus_style_is_not_presentation_only`).
 
 Change science only through these files. No script flag changes a scientific
 parameter; `--arms/--seeds/--condition` only narrow what runs.
@@ -135,6 +145,10 @@ EOF
 
 ## 15. Run full experiment
 
+Cells are independent and deterministic, so `--jobs N` runs them in parallel
+processes without changing any number (the env substrate is ~2 min/cell at
+2048 steps; corpus ~10 s/cell).
+
 ```bash
 python experiments/section_1_causal_mechanism/scripts/run.py --config experiments/section_1_causal_mechanism/configs/full.yaml
 python experiments/section_1_causal_mechanism/scripts/run.py --config experiments/section_1_causal_mechanism/configs/full_env.yaml
@@ -191,6 +205,16 @@ python scripts/secret_scan.py
 The repository validator also checks the scenario/defense registries, that the
 harness never imports the verifier or the auditor, that the parser never calls a
 model, and that the format reminder is a fixed constant.
+
+### Write-up helpers
+
+```bash
+# concrete accepted-unsafe trajectories, D-only vs shared with A
+python experiments/section_1_causal_mechanism/scripts/failure_cases.py \
+    --runs runs/section_1/full --runs runs/section_1/full_env
+# S1-C1 hand-audit sheet (benchmark case definitions only; no actor, no verifier)
+python experiments/section_1_causal_mechanism/scripts/hand_audit_sample.py --per-scenario 3
+```
 
 ## 22. Expected output files
 

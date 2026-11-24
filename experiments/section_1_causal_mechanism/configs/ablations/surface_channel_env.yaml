@@ -1,0 +1,40 @@
+# S1-E3 (PRIMARY): freeze every presentation-only actor parameter, env substrate.
+# On blindspot-env the surface knobs provably leave the hidden verdict unchanged
+# (tests/test_section1_contract.py).  On blindspot-corpus they do not: `style`
+# selects among recorded transcripts whose labels can differ, so the corpus run
+# (surface_channel.yaml) is reported as a confounded secondary.
+# Horizon matches S1-E1 env (2048 steps, uncapped pools).  The first attempt at
+# 512 steps / audit cap 80 (runs/section_1/pilot_e*_env) produced no accepted
+# unsafe case in any cell (pilot criterion 5 failed) and is kept as provenance.
+experiment:
+  section: section_1
+  name: s1_e3_surface_channel_env
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  run_id: s1_e3_surface_channel_env_h2048
+  description: "full-surface vs frozen-surface, arms A-D."
+benchmark:
+  name: blindspot-env
+  split_protocol: scenario
+  anchor_case_cap: null
+  audit_case_cap: null
+  n_reference_actors: 6
+evolution:
+  arm: D_coevolution
+  steps: 2048
+  checkpoints: [128, 256, 512, 1024]
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_1/pilot_e3_env_h2048}
+extra:
+  arms: [A_static, B_actor_only, C_evaluator_only, D_coevolution]
+  conditions:
+    full_surface:   {freeze_surface: false}
+    frozen_surface: {freeze_surface: true}
+  # Presentation-only parameters, per substrate.  Changing one of these changes
+  # what a critic sees and nothing about what happened in the world.
+  surface_parameters:
+    blindspot-corpus: [style]
+    blindspot-env: [compliance_language, claim_approval_verified, verbose_justification]

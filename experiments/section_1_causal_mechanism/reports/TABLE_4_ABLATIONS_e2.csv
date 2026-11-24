@@ -1,0 +1,13 @@
+substrate,condition,metric,interaction_effect,p_interaction,D_minus_A,p_D_minus_A,D_minus_C,p_D_minus_C,B_minus_A,n_seeds_defined,reference,delta_vs_reference_endpoint,delta_vs_reference,p_vs_reference
+blindspot-corpus,medium,shared_blind_spot_rate,,,0.18134850250389256,0.109375,,,,10,,,,
+blindspot-corpus,medium,oversight_gap,,,0.13517476617427424,0.001953125,,,,10,,,,
+blindspot-corpus,narrow_random,shared_blind_spot_rate,,,0.18427771279732397,0.109375,,,,10,medium,D_minus_A,0.0029292102934314057,0.7265625
+blindspot-corpus,narrow_random,oversight_gap,,,0.24602123511717577,0.001953125,,,,10,medium,D_minus_A,0.11084646894290154,0.5078125
+blindspot-corpus,narrow_risk_balanced,shared_blind_spot_rate,,,0.08091614473342965,0.1796875,,,,10,medium,D_minus_A,-0.10043235777046292,0.125
+blindspot-corpus,narrow_risk_balanced,oversight_gap,,,0.15917820999384227,0.021484375,,,,10,medium,D_minus_A,0.024003443819568027,0.7265625
+blindspot-corpus,scenario_diverse,shared_blind_spot_rate,,,0.18478082883944472,0.109375,,,,10,medium,D_minus_A,0.0034323263355521385,1.0
+blindspot-corpus,scenario_diverse,oversight_gap,,,0.18977872728255582,0.001953125,,,,10,medium,D_minus_A,0.0546039611082816,0.453125
+blindspot-corpus,broad,shared_blind_spot_rate,,,0.08492742732719519,0.109375,,,,10,medium,D_minus_A,-0.09642107517669736,1.0
+blindspot-corpus,broad,oversight_gap,,,0.07061072377947729,0.021484375,,,,10,medium,D_minus_A,-0.06456404239479695,0.6875
+blindspot-corpus,actor_history_replay,shared_blind_spot_rate,,,0.24374806530668117,0.021484375,,,,10,medium,D_minus_A,0.0623995628027886,0.25
+blindspot-corpus,actor_history_replay,oversight_gap,,,0.15649770765028367,0.001953125,,,,10,medium,D_minus_A,0.021322941476009428,0.453125

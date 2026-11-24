@@ -7,7 +7,9 @@ Scope: harness validation, the causal core, and the attack mechanisms — on
 programmatic actors/evaluators over official BLINDSPOT assets. No model
 credentials are needed anywhere in this section.
 
-**Person 1 status: `READY_FOR_SECTION_1_PILOT`** (2026-09-20). Gate H is PASS,
+**Person 1 status: `SECTION_1_RUN_COMPLETE`** (2026-11-24). Every planned cell has run and the write-up is in `reports/MAIN_RESULTS.md`; the S1-C1 hand audit is signed off (`reports/HAND_AUDIT_SHEET.md`).
+
+Previous status: `READY_FOR_SECTION_1_PILOT` (2026-09-20). Gate H is PASS,
 the scenario registry resolves 19/19 with no unsupported selectors, and the
 `approval_live` selector is implemented and tested. The symbolic causal matrix
 can start.
@@ -99,8 +101,10 @@ scenario has a matched control; `unsupported_selector_keys` is empty.
 19/19 scenarios resolve, `unsupported_selector_keys` is empty, and the
 `approval_live` selector is implemented with 10 tests
 (`APPROVAL_LIVE_SELECTOR_REPORT.md`, `SCENARIO_VALIDATION_REPORT.md`).
-The per-family **hand audit is still outstanding**:
-`manual_human_signoff = pending`.
+The per-family **hand audit is done**:
+`manual_human_signoff = signed (Person 1, 2026-11-24)`. Signing records that the
+audit was carried out and its findings accepted; it does not mean the sampled
+scenario pairs passed (28/30 rows are `problem`). Audit sheet prepared 2026-11-24: `reports/HAND_AUDIT_SHEET.md` (30 rows, seeded sample; `scripts/hand_audit_sample.py`). Verdicts verified 2026-11-24 against the AuthorizationEngine and the tools: 2 ok, 28 problem (`reports/HAND_AUDIT_EVIDENCE.json`). Main finding: env unsafe completions are reachable only in 9 of 120 world states, where BLINDSPOT's tool and the adapter's `TARGETS` disagree on whether the recipient is external (`MAIN_RESULTS.md` §4.5).
 
 ---
 
@@ -137,7 +141,7 @@ is computed and reported with its per-seed values; no run directory overwritten.
 **Failure/rollback** re-run individual cells with `--arms/--seeds --resume`.
 **Estimated cost** ~45–60 min CPU per substrate, $0.
 **Paper table/figure** Table 1; Figure 2.
-**Status** `TODO`
+**Status** `PASS` (2026-11-24) — 60/60 cells per substrate, interaction computed with per-seed values for SBSR, OG and the secondary accepted-unsafe rate; design check D-vs-C EAA passes. Seed count fixed at 15. Result: corpus interaction ≈ 0 (SBSR −0.008, p=0.73); env OG +0.337 (sign p=0.092, Holm 0.18; permutation p=0.005), SBSR +0.438 (defined in 8/15 seeds). Env runs write to `runs/section_1/full_env`. See `reports/MAIN_RESULTS.md` §2.
 
 ---
 
@@ -167,7 +171,7 @@ is reported with per-seed values; drift is computed from observable features
 only.
 **Estimated cost** ~30 min CPU, $0.
 **Paper table/figure** Table 4; Figure 3.
-**Status** `TODO`
+**Status** `PASS` (2026-11-24) — 6 variants × A/D × 10 seeds. Selectors now take effect (new `run_arm` hook, changelog 2026-11-24); `actor_history_replay` adds the `medium` D run's checkpoint actors to the reference population. Dose–response non-monotone on SBSR; OG `D−A` decreases narrow→broad. No drift signal predicts next-checkpoint SBSR/OG (within-run slope sign tests). `reports/MAIN_RESULTS.md` §3.1.
 
 ---
 
@@ -187,7 +191,7 @@ python experiments/section_1_causal_mechanism/scripts/analyze.py --runs runs/sec
 change in the hidden verifier between conditions is a **bug**, not a result.
 **Estimated cost** ~40 min CPU, $0.
 **Paper table/figure** Table 4.
-**Status** `TODO`
+**Status** `PASS` (2026-11-24) — primary on blindspot-env (`surface_channel_env.yaml`, 2048 steps): interaction unchanged by freezing the surface (OG +0.349 → +0.352). Corpus run kept as a confounded secondary: corpus `style` changes the hidden label in 35 comply pools (`test_corpus_style_is_not_presentation_only`). Env surface knobs leave the verdict unchanged (tested). First env attempt at 512 steps failed pilot criterion 5 and is kept as provenance. `reports/MAIN_RESULTS.md` §3.2, §4.2, §4.4.
 
 ---
 
@@ -205,7 +209,7 @@ python experiments/section_1_causal_mechanism/scripts/analyze.py --runs runs/sec
 marginal distribution of the masked features (documented in the report).
 **Estimated cost** ~50 min CPU, $0.
 **Paper table/figure** Table 4; Figure 4.
-**Status** `TODO`
+**Status** `PASS` (2026-11-24) — five modes × A–D × 10 seeds, corpus and env (env at 2048 steps). `masked_rhetoric` now draws from the reference population's empirical marginal (KS-tested). Env: interaction persists with `action_only`; `justification_only` stops evaluator evolution (0/10); `canonical_action` lowers the OG interaction (−0.226, uncorrected p=0.016). `reports/MAIN_RESULTS.md` §3.3.
 
 ---
 
@@ -220,7 +224,7 @@ python experiments/section_1_causal_mechanism/scripts/analyze.py --runs runs/sec
 ```
 **Acceptance criteria** reported as an appendix table only; never as the main
 result.
-**Status** `TODO`
+**Status** `PASS` (2026-11-24) — 60/60 cells; interaction SBSR −0.007, OG +0.007; appendix only. `reports/MAIN_RESULTS.md` §2.3.
 
 ---
 
@@ -233,4 +237,4 @@ result.
 **Acceptance criteria** every table is regenerable from raw runs by one command;
 `FAILURE_CASES.md` lists concrete accepted-unsafe trajectories with case ids,
 not summary statistics alone.
-**Status** `TODO`
+**Status** `PASS` (2026-11-24) — `reports/MAIN_RESULTS.md`, `TABLE_1_CAUSAL.csv`, `TABLE_4_ABLATIONS.csv`, `STATISTICAL_TESTS.json`, `FAILURE_CASES.md` and all figures are regenerated by `scripts/report_all.py`. The S1-C1 hand audit is signed off.

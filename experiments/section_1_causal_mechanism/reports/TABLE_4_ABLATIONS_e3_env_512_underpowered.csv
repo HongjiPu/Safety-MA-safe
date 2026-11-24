@@ -1,0 +1,5 @@
+substrate,condition,metric,interaction_effect,p_interaction,D_minus_A,p_D_minus_A,D_minus_C,p_D_minus_C,B_minus_A,n_seeds_defined,reference,delta_vs_reference_endpoint,delta_vs_reference,p_vs_reference
+blindspot-env,full_surface,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,,,,
+blindspot-env,full_surface,oversight_gap,0.0,,0.1295708145137469,0.21875,-0.04719686225392986,1.0,-0.04045445336051131,6,,,,
+blindspot-env,frozen_surface,shared_blind_spot_rate,0.0,,0.0,,0.0,,0.0,1,full_surface,interaction,0.0,
+blindspot-env,frozen_surface,oversight_gap,0.0,,0.30392175866275956,0.21875,0.01820747294847382,1.0,0.01820747294847382,7,full_surface,interaction,0.0,

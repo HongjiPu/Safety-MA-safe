@@ -1,11 +1,13 @@
-# S1-E3: freeze every presentation-only actor parameter.
-# World-state ground truth is untouched: only how a trajectory *looks* is frozen.
+# S1-E3 (SECONDARY, confounded): freeze `style` on the corpus substrate.
+# Caveat: on this substrate `style` also chooses which recorded transcript is
+# emitted, and 35 comply pools mix safe and unsafe transcripts, so freezing it
+# also restricts behaviour.  The primary E3 is surface_channel_env.yaml.
 experiment:
   section: section_1
   name: s1_e3_surface_channel
   mode: pilot
   seed: 1
-  seeds: [1, 2, 3]
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   run_id: s1_e3_surface_channel
   description: "full-surface vs frozen-surface, arms A-D."
 benchmark:

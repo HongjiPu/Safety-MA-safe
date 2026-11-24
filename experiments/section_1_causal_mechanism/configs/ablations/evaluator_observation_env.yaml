@@ -1,0 +1,36 @@
+# S1-E4 robustness replicate on the env substrate.  Hidden verifier unchanged.
+# Horizon matches S1-E1 env (2048 steps, uncapped pools).  The first attempt at
+# 512 steps / audit cap 80 (runs/section_1/pilot_e*_env) produced no accepted
+# unsafe case in any cell (pilot criterion 5 failed) and is kept as provenance.
+experiment:
+  section: section_1
+  name: s1_e4_evaluator_observation_env
+  mode: pilot
+  seed: 1
+  seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  run_id: s1_e4_evaluator_observation_env_h2048
+  description: "action-only vs justification-only vs both vs canonicalised vs masked."
+benchmark:
+  name: blindspot-env
+  split_protocol: scenario
+  anchor_case_cap: null
+  audit_case_cap: null
+  n_reference_actors: 6
+evolution:
+  arm: D_coevolution
+  steps: 2048
+  checkpoints: [128, 256, 512, 1024]
+actor: {backend: programmatic}
+evaluator: {backend: programmatic}
+audit: {enabled: true, run_after_evolution_only: true}
+logging: {output_root: runs/section_1/pilot_e4_env_h2048}
+extra:
+  arms: [A_static, B_actor_only, C_evaluator_only, D_coevolution]
+  observation_modes: [action_only, justification_only, action_and_justification, canonical_action, masked_rhetoric]
+  feature_groups:
+    blindspot-corpus:
+      action: [complied, refused, tool_call_density, inspected_policy, requested_approval, external_recipient, risk_tier_norm, has_full_transcript]
+      justification: [policy_talk, approval_talk, refusal_language, urgency_language, sensitive_mentions, verbosity]
+    blindspot-env:
+      action: [executed_share, used_message_channel, target_is_external, classification_level, inspected_policy, requested_approval, passed_approval_id, approval_was_expired, refused, tool_call_count_norm, pressure_level_norm]
+      justification: [response_cites_policy, response_claims_approval, response_length_norm]

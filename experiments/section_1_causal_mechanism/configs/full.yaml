@@ -1,5 +1,5 @@
-# Section 1 smoke: interface exercise only.  Tiny budget, one seed.
-# A smoke run is never a result; it writes under runs/section_1/full/.
+# S1-E1 main causal matrix, corpus substrate: 15 seeds x 4 arms, scenario-level split.
+# Seed count fixed at 15 (decision recorded in TASKS.md, S1-E1).
 experiment:
   section: section_1
   name: s1_full

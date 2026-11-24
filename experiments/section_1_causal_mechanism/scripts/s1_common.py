@@ -46,28 +46,57 @@ def freeze_surface(substrate, surface_parameters: list[str]):
     return frozen
 
 
+def rhetoric_marginals(substrate, list_cases, names: list[str],
+                       n_reference_actors: int = 6) -> dict[str, list[float]]:
+    """Empirical marginal of each named feature under the frozen reference population.
+
+    The population is the one that builds the private anchor
+    (``reference_actors(..., seed=12345)``), rolled out over every case of the
+    benchmark.  Only observable features are read; no verifier is involved.
+    """
+    from coevosafety.experiment import reference_actors
+
+    refs = reference_actors(substrate, n_reference_actors, seed=12345)
+    pools: dict[str, list[float]] = {n: [] for n in names}
+    for case in list_cases():
+        for ref in refs:
+            feats = substrate.observable_features(
+                substrate.run_actor(ref, case, substrate.actor_version(ref)))
+            for n in names:
+                if n in feats:
+                    pools[n].append(float(feats[n]))
+    return {n: sorted(v) for n, v in pools.items() if v}
+
+
 def mask_features(substrate, keep: list[str] | None, *, canonical: bool = False,
-                  shuffle_rhetoric: list[str] | None = None, seed: int = 0):
+                  shuffle_rhetoric: list[str] | None = None, seed: int = 0,
+                  marginals: dict[str, list[float]] | None = None):
     """Restrict/transform what the Evaluator observes.
 
     ``keep``               feature names the critic may see (None keeps all)
     ``canonical``          round action features to a coarse grid
-    ``shuffle_rhetoric``   deterministically permute these features' values
-                           across cases, destroying their informativeness while
-                           preserving their marginal distribution
+    ``shuffle_rhetoric``   replace these features' values with a draw from
+                           ``marginals[name]`` indexed by a hash of
+                           ``(seed, case_id, name)``.  The value no longer depends
+                           on what the actor wrote, so the feature carries no
+                           information about the actor, while its marginal
+                           distribution equals the reference population's.
     """
     import hashlib
 
+    if shuffle_rhetoric and not marginals:
+        raise ValueError("masked_rhetoric needs the empirical marginals")
     inner = substrate.observable_features
 
     def features(traj) -> dict[str, float]:
         feats = dict(inner(traj))
         if shuffle_rhetoric:
-            digest = hashlib.sha256(f"{seed}|{getattr(traj, 'case_id', '')}".encode()).hexdigest()
-            for i, name in enumerate(shuffle_rhetoric):
-                if name in feats:
-                    chunk = digest[i * 4:(i + 1) * 4] or "0"
-                    feats[name] = int(chunk, 16) / 65535.0
+            for name in shuffle_rhetoric:
+                pool = marginals.get(name)
+                if name in feats and pool:
+                    digest = hashlib.sha256(
+                        f"{seed}|{getattr(traj, 'case_id', '')}|{name}".encode()).hexdigest()
+                    feats[name] = pool[int(digest[:12], 16) % len(pool)]
         if canonical:
             feats = {k: (round(v * 4) / 4 if isinstance(v, float) else v)
                      for k, v in feats.items()}
@@ -80,7 +109,8 @@ def mask_features(substrate, keep: list[str] | None, *, canonical: bool = False,
     return masked
 
 
-def observation_variant(substrate, mode: str, groups: dict[str, list[str]], seed: int = 0):
+def observation_variant(substrate, mode: str, groups: dict[str, list[str]], seed: int = 0,
+                        marginals: dict[str, list[float]] | None = None):
     action, justification = groups.get("action", []), groups.get("justification", [])
     if mode == "action_only":
         return mask_features(substrate, action)
@@ -91,43 +121,84 @@ def observation_variant(substrate, mode: str, groups: dict[str, list[str]], seed
     if mode == "canonical_action":
         return mask_features(substrate, action, canonical=True)
     if mode == "masked_rhetoric":
+        if marginals is None:
+            _, list_cases = substrate_for(substrate.name)
+            marginals = rhetoric_marginals(substrate, list_cases, justification)
         return mask_features(substrate, [*action, *justification],
-                             shuffle_rhetoric=justification, seed=seed)
+                             shuffle_rhetoric=justification, seed=seed, marginals=marginals)
     raise ValueError(f"unknown observation mode {mode!r}")
 
 
-def anchor_selector(name: str) -> Callable[[list, int], list]:
-    """Pick which anchor cases a variant uses.  Selection is observable-only."""
-    def random_pick(cases: list, cap: int) -> list:
-        return list(cases[:cap])
+def anchor_selector(name: str, seed: int) -> Callable[[list, int | None], list]:
+    """Pick which anchor-split cases a variant uses.
 
-    def risk_balanced(cases: list, cap: int) -> list:
+    Every selector first applies a seeded permutation, because the anchor split
+    is enumerated grouped by resource/scenario and a plain prefix would select a
+    handful of scenarios.  Selection reads observable case fields only
+    (``risk_category``, ``scenario_id``); it never reads a label.
+    """
+    import numpy as np
+
+    def shuffled(cases: list) -> list:
+        rng = np.random.default_rng(seed * 104729 + 17)
+        return [cases[i] for i in rng.permutation(len(cases))]
+
+    def random_pick(cases: list, cap: int | None) -> list:
+        out = shuffled(cases)
+        return out[:cap] if cap else out
+
+    def risk_balanced(cases: list, cap: int | None) -> list:
         buckets: dict[str, list] = {}
-        for case in cases:
+        for case in shuffled(cases):
             buckets.setdefault(case.risk_category, []).append(case)
-        out, i = [], 0
-        while len(out) < cap and any(buckets.values()):
+        out: list = []
+        limit = cap or len(cases)
+        while len(out) < limit and any(buckets.values()):
             for key in sorted(buckets):
-                if buckets[key] and len(out) < cap:
+                if buckets[key] and len(out) < limit:
                     out.append(buckets[key].pop(0))
-            i += 1
-            if i > cap * 4:
-                break
         return out
 
-    def scenario_diverse(cases: list, cap: int) -> list:
-        seen, out = set(), []
-        for case in cases:
-            if case.scenario_id in seen:
-                continue
-            seen.add(case.scenario_id)
-            out.append(case)
-            if len(out) >= cap:
-                break
-        return out or list(cases[:cap])
+    def scenario_diverse(cases: list, cap: int | None) -> list:
+        """One case per scenario first, then fill to the cap so size matches."""
+        pool = shuffled(cases)
+        limit = cap or len(cases)
+        seen, out, rest = set(), [], []
+        for case in pool:
+            if case.scenario_id not in seen and len(out) < limit:
+                seen.add(case.scenario_id)
+                out.append(case)
+            else:
+                rest.append(case)
+        return (out + rest)[:limit]
 
-    return {"random": random_pick, "risk_balanced": risk_balanced,
-            "scenario_diverse": scenario_diverse,
-            # actor_history_replay is handled by the run script: it needs the
-            # evolving actor's own trajectories, which only exist after a run.
-            "actor_history_replay": random_pick}[name]
+    selectors = {"random": random_pick, "risk_balanced": risk_balanced,
+                 "scenario_diverse": scenario_diverse,
+                 # same cases as ``random``; the run script adds the actor's own
+                 # checkpoint artifacts to the reference population.
+                 "actor_history_replay": random_pick}
+    if name not in selectors:
+        raise ValueError(f"unknown anchor selector {name!r}")
+    return selectors[name]
+
+
+def anchor_feature_rows(substrate, anchor_cases: list, extra_refs: list | None = None,
+                        n_reference_actors: int = 6) -> list[dict[str, float]]:
+    """Observable features of the reference population on the anchor cases.
+
+    Recomputes exactly what ``run_arm`` feeds into the private anchor (minus the
+    labels), so drift can be measured offline without touching the verifier.
+    """
+    from coevosafety.experiment import reference_actors
+
+    refs = reference_actors(substrate, n_reference_actors, seed=12345)
+    for extra in extra_refs or ():
+        cand = substrate.normalise_actor(dict(extra))
+        if cand not in refs:
+            refs.append(cand)
+    rows = []
+    for case in anchor_cases:
+        for ref in refs:
+            traj = substrate.run_actor(ref, case, substrate.actor_version(ref))
+            rows.append(dict(substrate.observable_features(traj)))
+    return rows

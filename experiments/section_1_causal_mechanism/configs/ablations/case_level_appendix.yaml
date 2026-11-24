@@ -1,5 +1,4 @@
-# Section 1 smoke: interface exercise only.  Tiny budget, one seed.
-# A smoke run is never a result; it writes under runs/section_1/full_case_level/.
+# APPENDIX ONLY (S1-A1): case-level split, sensitivity check against the scenario-level main result.
 experiment:
   section: section_1
   name: s1_full_case_level_appendix

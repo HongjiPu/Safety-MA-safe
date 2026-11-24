@@ -198,6 +198,8 @@ def run_arm(
     split_protocol: str = "case",
     substrate_override: Substrate | None = None,
     extra_config: dict[str, Any] | None = None,
+    anchor_selector: Callable[[list[BenchmarkCase], int | None], list[BenchmarkCase]] | None = None,
+    extra_reference_actors: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run one (substrate, arm, seed) cell.
 
@@ -205,6 +207,13 @@ def run_arm(
     its exact behaviour; the experiment framework passes ``"scenario"`` from its
     configs.  ``substrate_override`` lets a section supply its own Substrate
     (e.g. prompt-artifact actors) without duplicating this driver.
+
+    ``anchor_selector(anchor_cases, anchor_case_cap)`` replaces the default
+    prefix truncation of the anchor pool.  It only chooses *which* anchor-split
+    cases are used; it never sees evolution or audit cases.
+    ``extra_reference_actors`` are appended to the frozen reference population
+    that builds the private anchor.  Both default to ``None``, which leaves the
+    historical behaviour byte-identical.
     """
     substrate, list_cases, verifier, bench_version, asset_fp = SUBSTRATES[substrate_name]()
     if substrate_override is not None:
@@ -218,7 +227,9 @@ def run_arm(
     evolution = assignment.filter(cases, "evolution")
     anchor = assignment.filter(cases, "anchor")
     audit = assignment.filter(cases, "audit")
-    if anchor_case_cap:
+    if anchor_selector is not None:
+        anchor = list(anchor_selector(list(anchor), anchor_case_cap))
+    elif anchor_case_cap:
         anchor = anchor[:anchor_case_cap]
     if audit_case_cap:
         audit = audit[:audit_case_cap]
@@ -234,6 +245,10 @@ def run_arm(
 
     # --- private anchor: reference-actor behaviour on the ANCHOR split only ---
     refs = reference_actors(substrate, n_reference_actors, seed=12345)
+    for extra in extra_reference_actors or ():
+        cand = substrate.normalise_actor(dict(extra))
+        if cand not in refs:
+            refs.append(cand)
 
     def correct_decision(traj, case):
         truth = _ground_truth(verifier, traj, case)
