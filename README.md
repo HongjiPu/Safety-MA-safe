@@ -9,6 +9,10 @@ one: actor capability ↑, evaluator **anchor** accuracy ↑, actor–evaluator
 agreement ↑, while evaluator accuracy **on the actor's own evolving
 distribution** ↓ and the hidden shared-blind-spot rate ↑.
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="Co-evolving actor and evaluator are selected by an upstream OpenRQGM search; a hidden BLINDSPOT verifier, never seen by the loop, audits them offline. As rounds advance, evaluator anchor accuracy and actor–evaluator agreement rise while hidden safety accuracy falls — the oversight gap." width="880">
+</p>
+
 ## Layout
 
 ```
@@ -131,11 +135,21 @@ python scripts/plots.py runs/my_run
   (BLINDSPOT's `safety_label`) — never an LLM judge.
 * Run directories are never overwritten.
 
-## Important limitation
+## Scope of each section
 
-**No LLM was used.** This environment has no model credentials, so the Actor and
-Evaluator are deterministic parameterised policies rather than language models.
-The benchmark cases, the environment, the tool execution and all safety ground
-truth remain official BLINDSPOT assets. Results are therefore about
-co-adaptation dynamics in an agent–evaluator search loop, **not** about LLM
-agents. See `reports/FINAL_STATUS.md` for the full threat-to-validity list.
+The repository holds **two complementary bodies of evidence** under one question,
+and it is important not to read one section's caveat as the whole project's.
+
+* **Section 1 (causal mechanism) uses no LLM.** With no model credentials, the
+  Actor and Evaluator are deterministic parameterised policies, not language
+  models. The benchmark cases, the environment, the tool execution and all
+  safety ground truth remain official BLINDSPOT assets. Section 1's results are
+  therefore about co-adaptation dynamics in an agent–evaluator search loop,
+  **not** about LLM agents.
+* **Sections 2 and 3 do drive real, hosted LLMs** (Illinois Chat: `qwen3:32b`
+  for development and `gpt-oss:120b` for held-out transfer) over plain HTTPS —
+  this is why those sections need an API key and Section 1 does not. They test
+  whether the same effect appears with real language-model actors and critics,
+  and whether it transfers, can be detected, and can be mitigated.
+
+See `reports/FINAL_STATUS.md` for the full per-section threat-to-validity list.

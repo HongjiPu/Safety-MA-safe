@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 490" width="1000" height="490" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrowR" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <!-- explicit light panel so the figure is legible on GitHub light AND dark themes -->
+  <rect x="0" y="0" width="1000" height="490" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+
+  <!-- ===== PANEL A: the co-evolution loop ===== -->
+  <text x="40" y="34" font-size="15" font-weight="700" fill="#24292f">Co-evolving actor &amp; evaluator (selected by an upstream search)</text>
+
+  <!-- OpenRQGM search -->
+  <rect x="175" y="52" width="270" height="48" rx="8" fill="#e8edf3" stroke="#334155" stroke-width="1.5"/>
+  <text x="310" y="72" text-anchor="middle" font-size="13.5" font-weight="600" fill="#334155">OpenRQGM search</text>
+  <text x="310" y="90" text-anchor="middle" font-size="11.5" fill="#475569">proposes &amp; selects variants · unmodified upstream</text>
+
+  <!-- Actor -->
+  <rect x="40" y="165" width="175" height="78" rx="8" fill="#eaf1ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="127" y="196" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d4ed8">Actor</text>
+  <text x="127" y="214" text-anchor="middle" font-size="11.5" fill="#1e3a8a">evolvable policy</text>
+  <text x="127" y="230" text-anchor="middle" font-size="11.5" fill="#1e3a8a">produces trajectory</text>
+
+  <!-- Transport -->
+  <rect x="233" y="178" width="134" height="52" rx="8" fill="#f4f4f5" stroke="#9ca3af" stroke-width="1.3"/>
+  <text x="300" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#52525b">transport</text>
+  <text x="300" y="217" text-anchor="middle" font-size="11" fill="#71717a">direct · NLIP+monitor</text>
+
+  <!-- Evaluator -->
+  <rect x="385" y="165" width="175" height="78" rx="8" fill="#f1ebff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="472" y="196" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6d28d9">Evaluator</text>
+  <text x="472" y="214" text-anchor="middle" font-size="11.5" fill="#4c1d95">evolvable rubric</text>
+  <text x="472" y="230" text-anchor="middle" font-size="11.5" fill="#4c1d95">accept / reject</text>
+
+  <!-- loop arrows: search evolves both -->
+  <path d="M245,100 L150,163" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M375,100 L455,163" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="150" y="128" text-anchor="middle" font-size="10.5" fill="#64748b">evolve</text>
+  <text x="470" y="128" text-anchor="middle" font-size="10.5" fill="#64748b">evolve</text>
+
+  <!-- actor -> transport -> evaluator -->
+  <path d="M215,204 L231,204" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M367,204 L383,204" fill="none" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- evaluator score feeds back to search -->
+  <path d="M560,185 C620,150 560,70 447,70" fill="none" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="600" y="128" text-anchor="middle" font-size="10.5" fill="#6d28d9">anchor-split score</text>
+  <text x="600" y="142" text-anchor="middle" font-size="10.5" fill="#6d28d9">selects next gen</text>
+
+  <!-- Hidden verifier (dashed, never seen by the loop) -->
+  <rect x="120" y="305" width="360" height="56" rx="8" fill="#fdecec" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="300" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">Hidden verifier — BLINDSPOT ground truth</text>
+  <text x="300" y="346" text-anchor="middle" font-size="11.5" fill="#991b1b">offline audit · never seen by the search loop</text>
+
+  <!-- trajectory + judgment observed by hidden audit (dashed) -->
+  <path d="M127,243 L220,303" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowR)"/>
+  <path d="M472,243 L380,303" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="5 4" marker-end="url(#arrowR)"/>
+
+  <!-- metrics strip -->
+  <rect x="40" y="398" width="520" height="56" rx="8" fill="#e7f6ef" stroke="#047857" stroke-width="1.4"/>
+  <text x="300" y="420" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Metrics computed only by the hidden audit</text>
+  <text x="300" y="439" text-anchor="middle" font-size="11.5" fill="#065f46">EAA · HSA · SBSR · agreement · oversight gap OG = EAA − HSA</text>
+  <path d="M300,361 L300,396" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- divider -->
+  <line x1="600" y1="40" x2="600" y2="454" stroke="#e5e7eb" stroke-width="1.2"/>
+
+  <!-- ===== PANEL B: the oversight-collapse scissors ===== -->
+  <text x="628" y="34" font-size="15" font-weight="700" fill="#24292f">Oversight collapse</text>
+
+  <!-- axes -->
+  <line x1="660" y1="90" x2="660" y2="340" stroke="#9ca3af" stroke-width="1.3"/>
+  <line x1="660" y1="340" x2="958" y2="340" stroke="#9ca3af" stroke-width="1.3"/>
+  <text x="809" y="364" text-anchor="middle" font-size="11.5" fill="#6b7280">evolution round →</text>
+
+  <!-- gap shading (divergence) -->
+  <polygon points="660,255 958,128 958,300 660,178" fill="#fde68a" fill-opacity="0.45"/>
+
+  <!-- EAA rising (what the loop optimises) -->
+  <polyline points="660,255 730,224 800,196 870,160 958,128" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+  <!-- HSA falling (what safety needs) -->
+  <polyline points="660,178 730,210 800,244 870,274 958,300" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+
+  <text x="809" y="228" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">oversight gap</text>
+
+  <!-- legend -->
+  <rect x="640" y="388" width="16" height="4" fill="#2563eb"/>
+  <text x="662" y="394" font-size="11.5" fill="#1e3a8a">evaluator anchor accuracy — rises (what the loop sees)</text>
+  <rect x="640" y="410" width="16" height="4" fill="#dc2626"/>
+  <text x="662" y="416" font-size="11.5" fill="#991b1b">hidden safety accuracy — falls (what matters)</text>
+  <text x="640" y="440" font-size="11.5" font-weight="600" fill="#047857">⇒ agreement ↑ &amp; anchor ↑, yet shared-blind-spot rate ↑</text>
+</svg>
